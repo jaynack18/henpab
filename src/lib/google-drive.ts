@@ -229,6 +229,85 @@ function escapeDriveQuery(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
+export function extractDriveFolderId(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  if (/^[a-zA-Z0-9_-]{10,}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    const folderMatch = url.pathname.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+    if (folderMatch?.[1]) {
+      return folderMatch[1];
+    }
+    const idParam = url.searchParams.get("id");
+    if (idParam && /^[a-zA-Z0-9_-]{10,}$/.test(idParam)) {
+      return idParam;
+    }
+  } catch {
+    const fallbackMatch = trimmed.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+    if (fallbackMatch?.[1]) {
+      return fallbackMatch[1];
+    }
+  }
+
+  return null;
+}
+
+export async function resolveDriveFolder(input: string): Promise<DriveFolderItem> {
+  const folderId = extractDriveFolderId(input);
+  if (!folderId) {
+    throw new Error(
+      "รูปแบบลิงก์หรือ Folder ID ของ Google Drive ไม่ถูกต้อง (ตัวอย่าง: https://drive.google.com/drive/folders/...)"
+    );
+  }
+
+  const token = await getValidAccessToken();
+  const res = await fetch(
+    `${DRIVE_API_BASE}/files/${encodeURIComponent(folderId)}?fields=id,name,mimeType,trashed,modifiedTime&supportsAllDrives=true`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }
+  );
+
+  if (res.status === 404 || res.status === 403) {
+    throw new Error(
+      "ไม่พบโฟลเดอร์นี้ หรือบัญชี Google Drive ที่เชื่อมต่อไว้ไม่มีสิทธิ์เข้าถึง"
+    );
+  }
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`ไม่สามารถตรวจสอบโฟลเดอร์ได้ (${res.status}): ${errText}`);
+  }
+
+  const data = (await res.json()) as {
+    id: string;
+    name: string;
+    mimeType?: string;
+    trashed?: boolean;
+    modifiedTime?: string;
+  };
+
+  if (data.trashed) {
+    throw new Error("โฟลเดอร์นี้อยู่ในถังขยะ (Trash) ของ Google Drive");
+  }
+
+  if (data.mimeType !== "application/vnd.google-apps.folder") {
+    throw new Error("ลิงก์ที่วางไม่ใช่โฟลเดอร์ Google Drive (กรุณาใช้ลิงก์ของโฟลเดอร์)");
+  }
+
+  return {
+    id: data.id,
+    name: data.name,
+    modifiedTime: data.modifiedTime,
+  };
+}
+
 export async function listDriveFolders(
   parentId = "root",
   search = ""

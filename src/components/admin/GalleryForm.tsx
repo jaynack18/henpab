@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   FolderSearch,
+  Link2,
   Loader2,
   RefreshCw,
   Save,
@@ -39,6 +40,9 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
   const [eventDate, setEventDate] = useState(initialGallery?.event_date ?? "");
   const [driveFolderId, setDriveFolderId] = useState(initialGallery?.drive_folder_id ?? "");
   const [driveFolderName, setDriveFolderName] = useState(initialGallery?.drive_folder_name ?? "");
+  const [driveLinkInput, setDriveLinkInput] = useState("");
+  const [resolvingLink, setResolvingLink] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [coverFileId, setCoverFileId] = useState<string | null>(
     initialGallery?.cover_photo_file_id ?? null
   );
@@ -68,7 +72,7 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
     }
   };
 
-  const handleSelectFolder = (folder: DriveFolderItem) => {
+  const applySelectedFolder = (folder: DriveFolderItem) => {
     setDriveFolderId(folder.id);
     setDriveFolderName(folder.name);
     if (!title) {
@@ -78,13 +82,62 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
         if (candidate) setSlug(candidate);
       }
     }
+  };
+
+  const handleSelectFolder = (folder: DriveFolderItem) => {
+    applySelectedFolder(folder);
+    setDriveLinkInput("");
+    setLinkError(null);
     setShowPicker(false);
+  };
+
+  const resolveFolderFromLink = async (rawLink: string): Promise<DriveFolderItem | null> => {
+    const trimmed = rawLink.trim();
+    if (!trimmed) {
+      setLinkError("กรุณาวางลิงก์โฟลเดอร์ Google Drive ก่อน");
+      return null;
+    }
+
+    setResolvingLink(true);
+    setLinkError(null);
+    try {
+      const res = await fetch("/api/drive/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.folder) {
+        setLinkError(data.error || "ไม่สามารถดึงข้อมูลโฟลเดอร์จากลิงก์นี้ได้");
+        return null;
+      }
+      const folder = data.folder as DriveFolderItem;
+      applySelectedFolder(folder);
+      return folder;
+    } catch {
+      setLinkError("เกิดข้อผิดพลาดในการตรวจสอบลิงก์ Google Drive");
+      return null;
+    } finally {
+      setResolvingLink(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!driveFolderId) {
-      setFeedback({ type: "err", text: "กรุณาเลือกโฟลเดอร์จาก Google Drive ก่อน" });
+    let targetFolderId = driveFolderId;
+    let targetFolderName = driveFolderName;
+
+    if (!targetFolderId && driveLinkInput.trim()) {
+      const resolved = await resolveFolderFromLink(driveLinkInput);
+      if (!resolved) {
+        return;
+      }
+      targetFolderId = resolved.id;
+      targetFolderName = resolved.name;
+    }
+
+    if (!targetFolderId) {
+      setFeedback({ type: "err", text: "กรุณาเลือกโฟลเดอร์หรือวางลิงก์ Google Drive ก่อน" });
       return;
     }
 
@@ -100,8 +153,8 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
             subtitle: subtitle || null,
             slug,
             event_date: eventDate || null,
-            drive_folder_id: driveFolderId,
-            drive_folder_name: driveFolderName,
+            drive_folder_id: targetFolderId,
+            drive_folder_name: targetFolderName,
             theme,
             is_public: isPublic,
             allow_download: allowDownload,
@@ -126,8 +179,8 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
             subtitle: subtitle || null,
             slug,
             event_date: eventDate || null,
-            drive_folder_id: driveFolderId,
-            drive_folder_name: driveFolderName,
+            drive_folder_id: targetFolderId,
+            drive_folder_name: targetFolderName,
             cover_photo_file_id: coverFileId,
             cover_focal_x: focalX,
             cover_focal_y: focalY,
@@ -252,6 +305,45 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
                 <FolderSearch className="h-3.5 w-3.5" />
                 <span>เลือกโฟลเดอร์ Drive</span>
               </button>
+            </div>
+
+            <div className="mt-4 border-t border-[var(--border)] pt-4">
+              <label className="block text-xs font-medium text-[var(--muted)]">
+                หรือวางลิงก์โฟลเดอร์ Google Drive / Folder ID
+              </label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <div className="relative flex-1">
+                  <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
+                  <input
+                    type="text"
+                    value={driveLinkInput}
+                    onChange={(e) => {
+                      setDriveLinkInput(e.target.value);
+                      if (linkError) setLinkError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void resolveFolderFromLink(driveLinkInput);
+                      }
+                    }}
+                    placeholder="https://drive.google.com/drive/folders/..."
+                    className="w-full border border-[var(--border)] bg-[var(--bg)] py-2 pl-9 pr-3 text-xs outline-none focus:border-[var(--accent)]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={resolvingLink || !driveLinkInput.trim()}
+                  onClick={() => resolveFolderFromLink(driveLinkInput)}
+                  className="inline-flex items-center justify-center gap-1.5 border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium transition hover:border-[var(--accent)] disabled:opacity-50"
+                >
+                  {resolvingLink && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{resolvingLink ? "กำลังตรวจสอบ..." : "ดึงโฟลเดอร์"}</span>
+                </button>
+              </div>
+              {linkError && (
+                <p className="mt-2 text-xs text-red-500">{linkError}</p>
+              )}
             </div>
           </div>
 
