@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="light"] {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --text: #181816;
+  --muted: #6e6a63;
+  --border: #e8e4dc;
+  --accent: #8c7a5b;
+}
+
+[data-theme="dark"] {
+  --bg: #0e0e0d;
+  --surface: #171715;
+  --text: #f4f2ed;
+  --muted: #9e9990;
+  --border: #2a2925;
+  --accent: #c6b08a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), var(--font-sans), Georgia, serif;
+}
+
+/* Hide scrollbars cleanly for horizontal set tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
