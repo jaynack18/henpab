@@ -53,9 +53,17 @@ export default async function AdminLoginPage({
         </div>
 
         <div className="mt-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
-            <Camera className="h-5 w-5" strokeWidth={1.5} />
-          </div>
+          {settings.logo_url ? (
+            <img
+              src={settings.logo_url}
+              alt={settings.studio_name_th}
+              className="mx-auto h-10 w-auto object-contain"
+            />
+          ) : (
+            <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
+              <Camera className="h-5 w-5" strokeWidth={1.5} />
+            </div>
+          )}
           <p className="mt-4 text-[11px] uppercase tracking-[0.26em] text-[var(--muted)]">
             {settings.studio_name_th} · {settings.studio_name_en}
           </p>

@@ -10,7 +10,7 @@ create table if not exists public.studio_settings (
   studio_name_en text not null default 'HENPAB STUDIO',
   tagline_th text not null default 'บันทึกทุกช่วงเวลาสำคัญด้วยความตั้งใจ',
   tagline_en text not null default 'Timeless editorial photography & curated client galleries',
-  logo_url text,
+  logo_url text default '/logo.png',
   hero_image_url text,
   contact_line text,
   contact_ig text,

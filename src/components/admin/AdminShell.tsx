@@ -51,18 +51,33 @@ export function AdminShell({
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <Link href="/admin" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
-                <Camera className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium tracking-wide">
-                  {settings.studio_name_th}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
-                  {settings.studio_name_en} · ADMIN
-                </p>
-              </div>
+            <Link href="/admin" className="flex items-center gap-3">
+              {settings.logo_url ? (
+                <>
+                  <img
+                    src={settings.logo_url}
+                    alt={settings.studio_name_th}
+                    className="h-8 w-auto object-contain"
+                  />
+                  <span className="border-l border-[var(--border)] pl-3 text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                    ADMIN
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="flex h-9 w-9 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
+                    <Camera className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium tracking-wide">
+                      {settings.studio_name_th}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--muted)]">
+                      {settings.studio_name_en} · ADMIN
+                    </p>
+                  </div>
+                </>
+              )}
             </Link>
           </div>
 

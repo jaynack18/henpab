@@ -151,20 +151,20 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
           <div>
             <label className="block text-xs font-medium text-[var(--muted)]">Logo URL (ไม่บังคับ)</label>
             <input
-              type="url"
+              type="text"
               value={form.logo_url}
               onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-              placeholder="https://..."
+              placeholder="/logo.png หรือ https://..."
               className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--muted)]">Hero Cover URL หน้าแรก</label>
             <input
-              type="url"
+              type="text"
               value={form.hero_image_url}
               onChange={(e) => setForm({ ...form, hero_image_url: e.target.value })}
-              placeholder="https://..."
+              placeholder="/hero.jpg หรือ https://..."
               className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             />
           </div>

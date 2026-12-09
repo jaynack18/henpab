@@ -40,26 +40,33 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 sm:px-10">
           <Link href="/" className="flex items-center gap-3">
             {settings.logo_url ? (
-              <img
-                src={settings.logo_url}
-                alt={studioPrimary}
-                className="h-8 w-auto object-contain"
-              />
-            ) : (
-              <div className="flex h-8 w-8 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
-                <Camera className="h-4 w-4" strokeWidth={1.5} />
-              </div>
-            )}
-            <div>
-              <span className="block text-sm font-medium tracking-[0.14em]">
-                {studioPrimary}
-              </span>
-              {studioSecondary && studioSecondary !== studioPrimary && (
-                <span className="block text-[10px] uppercase tracking-[0.26em] text-[var(--muted)]">
-                  {studioSecondary}
+              <div className="flex items-center gap-3">
+                <img
+                  src={settings.logo_url}
+                  alt={studioPrimary}
+                  className="h-9 w-auto object-contain sm:h-10"
+                />
+                <span className="hidden border-l border-[var(--border)] pl-3 text-[10px] uppercase tracking-[0.26em] text-[var(--muted)] sm:inline">
+                  {settings.studio_name_en}
                 </span>
-              )}
-            </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex h-8 w-8 items-center justify-center border border-[var(--border)] text-[var(--accent)]">
+                  <Camera className="h-4 w-4" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <span className="block text-sm font-medium tracking-[0.14em]">
+                    {studioPrimary}
+                  </span>
+                  {studioSecondary && studioSecondary !== studioPrimary && (
+                    <span className="block text-[10px] uppercase tracking-[0.26em] text-[var(--muted)]">
+                      {studioSecondary}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
           </Link>
 
           <nav className="flex items-center gap-3 sm:gap-5">
@@ -262,10 +269,18 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
       <footer className="border-t border-[var(--border)] py-12">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <div>
-            <p className="font-editorial text-2xl font-normal">
-              {settings.studio_name_th} — {settings.studio_name_en}
-            </p>
-            <p className="mt-1 text-xs text-[var(--muted)]">
+            {settings.logo_url ? (
+              <img
+                src={settings.logo_url}
+                alt={`${settings.studio_name_th} — ${settings.studio_name_en}`}
+                className="h-8 w-auto object-contain"
+              />
+            ) : (
+              <p className="font-editorial text-2xl font-normal">
+                {settings.studio_name_th} — {settings.studio_name_en}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-[var(--muted)]">
               © {new Date().getFullYear()} {settings.studio_name_en}. {t.brand.allRights}
             </p>
           </div>

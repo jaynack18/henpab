@@ -126,7 +126,15 @@ export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewPr
             href="/"
             className="text-xs font-medium uppercase tracking-[0.26em] text-white/90 transition hover:text-white"
           >
-            {studioLabel}
+            {settings.logo_url ? (
+              <img
+                src={settings.logo_url}
+                alt={studioLabel}
+                className="h-8 w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:h-9"
+              />
+            ) : (
+              studioLabel
+            )}
           </Link>
 
           <div className="flex items-center gap-2">
@@ -300,8 +308,16 @@ export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewPr
 
       {/* Studio Footer */}
       <footer className="border-t border-[var(--border)] py-10 text-center text-xs text-[var(--muted)]">
-        <p className="font-editorial text-lg text-[var(--text)]">{studioLabel}</p>
-        <p className="mt-1 opacity-75">
+        {settings.logo_url ? (
+          <img
+            src={settings.logo_url}
+            alt={studioLabel}
+            className="mx-auto h-8 w-auto object-contain"
+          />
+        ) : (
+          <p className="font-editorial text-lg text-[var(--text)]">{studioLabel}</p>
+        )}
+        <p className="mt-2 opacity-75">
           {locale === "th" ? settings.tagline_th : settings.tagline_en}
         </p>
       </footer>

@@ -7,7 +7,7 @@ export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
   studio_name_en: "HENPAB STUDIO",
   tagline_th: "บันทึกทุกช่วงเวลาสำคัญด้วยความตั้งใจ",
   tagline_en: "Timeless editorial photography & curated client galleries",
-  logo_url: null,
+  logo_url: "/logo.png",
   hero_image_url:
     "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80",
   contact_line: null,
@@ -70,7 +70,11 @@ export async function getStudioSettings(): Promise<StudioSettings> {
     if (error || !data) {
       return DEFAULT_STUDIO_SETTINGS;
     }
-    return data as StudioSettings;
+    const row = data as StudioSettings;
+    return {
+      ...row,
+      logo_url: row.logo_url || "/logo.png",
+    };
   } catch {
     return DEFAULT_STUDIO_SETTINGS;
   }

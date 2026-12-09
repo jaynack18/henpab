@@ -27,9 +27,17 @@ export function ExpiredGate({
       className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 py-16 text-[var(--text)]"
     >
       <div className="w-full max-w-md border border-[var(--border)] bg-[var(--surface)] p-10 text-center shadow-lg">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-[var(--muted)]">
-          {studioName}
-        </p>
+        {settings.logo_url ? (
+          <img
+            src={settings.logo_url}
+            alt={studioName}
+            className="mx-auto h-9 w-auto object-contain"
+          />
+        ) : (
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[var(--muted)]">
+            {studioName}
+          </p>
+        )}
         <div className="mx-auto my-6 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--accent)]">
           <Clock className="h-5 w-5" strokeWidth={1.5} />
         </div>

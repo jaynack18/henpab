@@ -79,9 +79,17 @@ export function PasswordGate({
       </button>
 
       <div className="relative z-10 w-full max-w-md border border-[var(--border)] bg-[var(--surface)]/90 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-10">
-        <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
-          {studioName}
-        </p>
+        {settings.logo_url ? (
+          <img
+            src={settings.logo_url}
+            alt={studioName}
+            className="mx-auto h-9 w-auto object-contain"
+          />
+        ) : (
+          <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--muted)]">
+            {studioName}
+          </p>
+        )}
 
         <div className="mx-auto my-6 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-[var(--accent)]">
           <Lock className="h-5 w-5" strokeWidth={1.5} />
