@@ -164,7 +164,7 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
               type="text"
               value={form.hero_image_url}
               onChange={(e) => setForm({ ...form, hero_image_url: e.target.value })}
-              placeholder="/hero.jpg หรือ https://..."
+              placeholder="เว้นว่างเพื่อใช้ภาพปกแกลเลอรี Public ล่าสุด หรือใส่ URL ภาพ"
               className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             />
           </div>

@@ -1,10 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import type { GallerySummary, StudioSettings } from "@/lib/types";
+
+const DEFAULT_HERO_IMAGE =
+  "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85";
 
 interface PortfolioViewProps {
   settings: StudioSettings;
@@ -13,6 +16,24 @@ interface PortfolioViewProps {
 
 export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
   const { locale, toggleLocale, t } = useLocale();
+
+  const featuredGallery = galleries.find((g) => Boolean(g.cover_photo_file_id)) ?? null;
+  const resolvedHeroUrl =
+    settings.hero_image_url?.trim() ||
+    (featuredGallery?.cover_photo_file_id
+      ? `/api/media/${encodeURIComponent(featuredGallery.slug)}/${encodeURIComponent(
+          featuredGallery.cover_photo_file_id
+        )}?variant=view`
+      : DEFAULT_HERO_IMAGE);
+
+  const [heroSrc, setHeroSrc] = useState(resolvedHeroUrl);
+
+  useEffect(() => {
+    setHeroSrc(resolvedHeroUrl);
+  }, [resolvedHeroUrl]);
+
+  const useFeaturedFocal =
+    !settings.hero_image_url?.trim() && Boolean(featuredGallery?.cover_photo_file_id);
 
   const studioPrimary =
     locale === "th" ? settings.studio_name_th : settings.studio_name_en;
@@ -127,17 +148,23 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
 
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/5] overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
-              {settings.hero_image_url ? (
-                <img
-                  src={settings.hero_image_url}
-                  alt={studioPrimary}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[var(--muted)]">
-                  <Camera className="h-10 w-10" strokeWidth={1} />
-                </div>
-              )}
+              <img
+                src={heroSrc}
+                alt={studioPrimary}
+                onError={() => {
+                  if (heroSrc !== DEFAULT_HERO_IMAGE) {
+                    setHeroSrc(DEFAULT_HERO_IMAGE);
+                  }
+                }}
+                className="h-full w-full object-cover"
+                style={
+                  useFeaturedFocal && featuredGallery
+                    ? {
+                        objectPosition: `${featuredGallery.cover_focal_x}% ${featuredGallery.cover_focal_y}%`,
+                      }
+                    : undefined
+                }
+              />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-6 text-white">
                 <p className="text-[10px] uppercase tracking-[0.28em] text-white/80">
                   {settings.studio_name_en}
