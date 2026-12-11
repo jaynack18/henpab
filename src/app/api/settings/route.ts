@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/auth";
+import { serializeHeroSlides } from "@/lib/hero-slides";
 import { getStudioSettings, getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
+
+const heroSlideSchema = z.object({
+  type: z.enum(["drive", "url"]),
+  fileId: z.string().max(200).optional(),
+  gallerySlug: z.string().max(200).optional(),
+  filename: z.string().max(300).optional(),
+  url: z.string().max(1000).optional(),
+});
 
 const updateSettingsSchema = z.object({
   studio_name_th: z.string().min(1).max(120),
@@ -9,7 +18,8 @@ const updateSettingsSchema = z.object({
   tagline_th: z.string().max(300).default(""),
   tagline_en: z.string().max(300).default(""),
   logo_url: z.string().max(500).nullable().optional(),
-  hero_image_url: z.string().max(500).nullable().optional(),
+  hero_image_url: z.string().max(15000).nullable().optional(),
+  hero_slides: z.array(heroSlideSchema).max(30).optional(),
   contact_line: z.string().max(300).nullable().optional(),
   contact_ig: z.string().max(300).nullable().optional(),
   contact_fb: z.string().max(300).nullable().optional(),
@@ -48,6 +58,11 @@ export async function PATCH(request: NextRequest) {
       return trimmed ? trimmed : null;
     };
 
+    const heroImageValue =
+      parsed.data.hero_slides !== undefined
+        ? serializeHeroSlides(parsed.data.hero_slides)
+        : emptyToNull(parsed.data.hero_image_url);
+
     const payload = {
       id: 1,
       studio_name_th: parsed.data.studio_name_th.trim(),
@@ -55,7 +70,7 @@ export async function PATCH(request: NextRequest) {
       tagline_th: parsed.data.tagline_th.trim(),
       tagline_en: parsed.data.tagline_en.trim(),
       logo_url: emptyToNull(parsed.data.logo_url),
-      hero_image_url: emptyToNull(parsed.data.hero_image_url),
+      hero_image_url: heroImageValue,
       contact_line: emptyToNull(parsed.data.contact_line),
       contact_ig: emptyToNull(parsed.data.contact_ig),
       contact_fb: emptyToNull(parsed.data.contact_fb),

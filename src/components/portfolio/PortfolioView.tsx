@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone } from "lucide-react";
+import { HeroSlideshow, type HeroSlideVisual } from "@/components/portfolio/HeroSlideshow";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { getPublicHeroSlideUrl, parseHeroSlides } from "@/lib/hero-slides";
 import type { GallerySummary, StudioSettings } from "@/lib/types";
 
 const DEFAULT_HERO_IMAGE =
@@ -18,29 +20,46 @@ interface PortfolioViewProps {
 export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
   const { locale, toggleLocale, t } = useLocale();
 
-  const featuredGallery = galleries.find((g) => Boolean(g.cover_photo_file_id)) ?? null;
-  const resolvedHeroUrl =
-    settings.hero_image_url?.trim() ||
-    (featuredGallery?.cover_photo_file_id
-      ? `/api/media/${encodeURIComponent(featuredGallery.slug)}/${encodeURIComponent(
-          featuredGallery.cover_photo_file_id
-        )}?variant=view`
-      : DEFAULT_HERO_IMAGE);
-
-  const [heroSrc, setHeroSrc] = useState(resolvedHeroUrl);
-
-  useEffect(() => {
-    setHeroSrc(resolvedHeroUrl);
-  }, [resolvedHeroUrl]);
-
-  const useFeaturedFocal =
-    !settings.hero_image_url?.trim() && Boolean(featuredGallery?.cover_photo_file_id);
-
   const studioPrimary =
     locale === "th" ? settings.studio_name_th : settings.studio_name_en;
   const studioSecondary =
     locale === "th" ? settings.studio_name_en : settings.studio_name_th;
   const tagline = locale === "th" ? settings.tagline_th : settings.tagline_en;
+
+  const heroSlides = useMemo<HeroSlideVisual[]>(() => {
+    const configured = parseHeroSlides(settings.hero_image_url)
+      .map((slide) => {
+        const src = getPublicHeroSlideUrl(slide);
+        if (!src) return null;
+        return {
+          src,
+          alt: slide.filename || studioPrimary,
+        };
+      })
+      .filter((item): item is HeroSlideVisual => item !== null);
+
+    if (configured.length > 0) {
+      return configured;
+    }
+
+    const publicCovers: HeroSlideVisual[] = galleries
+      .filter((g) => Boolean(g.cover_photo_file_id))
+      .slice(0, 5)
+      .map((g) => ({
+        src: `/api/media/${encodeURIComponent(g.slug)}/${encodeURIComponent(
+          g.cover_photo_file_id!
+        )}?variant=view`,
+        alt: g.title,
+        focalX: g.cover_focal_x,
+        focalY: g.cover_focal_y,
+      }));
+
+    if (publicCovers.length > 0) {
+      return publicCovers;
+    }
+
+    return [{ src: DEFAULT_HERO_IMAGE, alt: studioPrimary }];
+  }, [settings.hero_image_url, galleries, studioPrimary]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return null;
@@ -143,33 +162,12 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/5] overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
-              <img
-                src={heroSrc}
-                alt={studioPrimary}
-                onError={() => {
-                  if (heroSrc !== DEFAULT_HERO_IMAGE) {
-                    setHeroSrc(DEFAULT_HERO_IMAGE);
-                  }
-                }}
-                className="h-full w-full object-cover"
-                style={
-                  useFeaturedFocal && featuredGallery
-                    ? {
-                        objectPosition: `${featuredGallery.cover_focal_x}% ${featuredGallery.cover_focal_y}%`,
-                      }
-                    : undefined
-                }
-              />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-6 text-white">
-                <p className="text-[10px] uppercase tracking-[0.28em] text-white/80">
-                  {settings.studio_name_en}
-                </p>
-                <p className="font-editorial mt-1 text-2xl font-light">
-                  {settings.studio_name_th}
-                </p>
-              </div>
-            </div>
+            <HeroSlideshow
+              slides={heroSlides}
+              studioNameEn={settings.studio_name_en}
+              studioNameTh={settings.studio_name_th}
+              fallbackSrc={DEFAULT_HERO_IMAGE}
+            />
           </div>
         </div>
       </section>

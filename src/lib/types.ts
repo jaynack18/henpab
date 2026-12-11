@@ -87,3 +87,22 @@ export interface DriveFolderItem {
   name: string;
   modifiedTime?: string;
 }
+
+export interface HeroSlide {
+  type: "drive" | "url";
+  fileId?: string;
+  gallerySlug?: string;
+  filename?: string;
+  url?: string;
+}
+
+export interface AdminPhotoItem {
+  id: string;
+  drive_file_id: string;
+  filename: string;
+  gallery_id: string;
+  gallery_slug: string;
+  gallery_title: string;
+  width: number;
+  height: number;
+}
