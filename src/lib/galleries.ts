@@ -101,6 +101,30 @@ export async function getGalleryRowBySlug(slug: string): Promise<RawGalleryRow |
   return data as RawGalleryRow;
 }
 
+async function fetchAllGalleryPhotos(galleryId: string): Promise<GalleryPhoto[]> {
+  const supabase = getSupabaseAdmin();
+  const pageSize = 1000;
+  const all: GalleryPhoto[] = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("gallery_photos")
+      .select("*")
+      .eq("gallery_id", galleryId)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error || !data || data.length === 0) break;
+    all.push(...(data as GalleryPhoto[]));
+    if (data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return all;
+}
+
 export async function getGalleryDetailById(id: string): Promise<GalleryDetail | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = getSupabaseAdmin();
@@ -113,24 +137,20 @@ export async function getGalleryDetailById(id: string): Promise<GalleryDetail | 
 
   if (error || !galRow) return null;
 
-  const [{ data: sets }, { data: photos }] = await Promise.all([
+  const [{ data: sets }, photos] = await Promise.all([
     supabase
       .from("gallery_sets")
       .select("*")
       .eq("gallery_id", id)
       .order("sort_order", { ascending: true }),
-    supabase
-      .from("gallery_photos")
-      .select("*")
-      .eq("gallery_id", id)
-      .order("sort_order", { ascending: true }),
+    fetchAllGalleryPhotos(id),
   ]);
 
   const summary = toGallerySummary(galRow as RawGalleryRow);
   return {
     ...summary,
     sets: (sets ?? []) as GallerySet[],
-    photos: (photos ?? []) as GalleryPhoto[],
+    photos,
   };
 }
 
@@ -141,24 +161,20 @@ export async function getPublicGalleryDetailBySlug(
   if (!row) return null;
 
   const supabase = getSupabaseAdmin();
-  const [{ data: sets }, { data: photos }] = await Promise.all([
+  const [{ data: sets }, photos] = await Promise.all([
     supabase
       .from("gallery_sets")
       .select("*")
       .eq("gallery_id", row.id)
       .order("sort_order", { ascending: true }),
-    supabase
-      .from("gallery_photos")
-      .select("*")
-      .eq("gallery_id", row.id)
-      .order("sort_order", { ascending: true }),
+    fetchAllGalleryPhotos(row.id),
   ]);
 
   const summary = toGallerySummary(row);
   return {
     ...summary,
     sets: (sets ?? []) as GallerySet[],
-    photos: (photos ?? []) as GalleryPhoto[],
+    photos,
   };
 }
 

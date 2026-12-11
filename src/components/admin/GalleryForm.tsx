@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Check,
   FolderSearch,
   Link2,
   Loader2,
   RefreshCw,
   Save,
+  Search,
 } from "lucide-react";
 import { DriveFolderPicker } from "@/components/admin/DriveFolderPicker";
 import type { DriveFolderItem, GalleryDetail, ThemeMode } from "@/lib/types";
@@ -63,6 +65,19 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [coverSetFilter, setCoverSetFilter] = useState<string>("all");
+  const [coverSearch, setCoverSearch] = useState("");
+  const [coverVisibleCount, setCoverVisibleCount] = useState(48);
+
+  const filteredCoverPhotos = useMemo(() => {
+    const photos = initialGallery?.photos ?? [];
+    const q = coverSearch.trim().toLowerCase();
+    return photos.filter((photo) => {
+      if (coverSetFilter !== "all" && photo.set_id !== coverSetFilter) return false;
+      if (q && !photo.filename.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [initialGallery?.photos, coverSetFilter, coverSearch]);
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
@@ -590,34 +605,119 @@ export function GalleryForm({ mode, initialGallery }: GalleryFormProps) {
               )}
 
               {initialGallery.photos.length > 0 && (
-                <div className="mt-5">
-                  <p className="mb-2 text-xs font-medium text-[var(--muted)]">
-                    เลือกภาพปกจากในแกลเลอรี (แสดง 24 ภาพแรก)
-                  </p>
-                  <div className="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto pr-1">
-                    {initialGallery.photos.slice(0, 24).map((photo) => {
-                      const active = coverFileId === photo.drive_file_id;
-                      return (
-                        <button
-                          key={photo.id}
-                          type="button"
-                          onClick={() => setCoverFileId(photo.drive_file_id)}
-                          className={`relative aspect-square overflow-hidden border-2 transition ${
-                            active ? "border-[var(--accent)]" : "border-transparent opacity-80 hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={`/api/media/${encodeURIComponent(
-                              initialGallery.slug
-                            )}/${encodeURIComponent(photo.drive_file_id)}?variant=thumb`}
-                            alt={photo.filename}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        </button>
-                      );
-                    })}
+                <div className="mt-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[var(--muted)]">
+                      เลือกภาพปกจากในแกลเลอรี (แสดง{" "}
+                      {Math.min(coverVisibleCount, filteredCoverPhotos.length)} /{" "}
+                      {filteredCoverPhotos.length} ภาพ
+                      {filteredCoverPhotos.length !== initialGallery.photos.length
+                        ? ` จากทั้งหมด ${initialGallery.photos.length}`
+                        : ""}
+                      )
+                    </p>
                   </div>
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    {initialGallery.sets.length > 1 && (
+                      <select
+                        value={coverSetFilter}
+                        onChange={(e) => {
+                          setCoverSetFilter(e.target.value);
+                          setCoverVisibleCount(48);
+                        }}
+                        className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+                      >
+                        <option value="all">
+                          ทุกหมวด ({initialGallery.photos.length})
+                        </option>
+                        {initialGallery.sets.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name} ({s.photo_count})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
+                      <input
+                        type="text"
+                        value={coverSearch}
+                        onChange={(e) => {
+                          setCoverSearch(e.target.value);
+                          setCoverVisibleCount(48);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.preventDefault();
+                        }}
+                        placeholder="ค้นหาชื่อไฟล์ภาพ..."
+                        className="w-full border border-[var(--border)] bg-[var(--bg)] py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[var(--accent)]"
+                      />
+                    </div>
+                  </div>
+
+                  {filteredCoverPhotos.length === 0 ? (
+                    <div className="border border-dashed border-[var(--border)] py-8 text-center text-xs text-[var(--muted)]">
+                      ไม่พบภาพที่ตรงกับเงื่อนไข
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid max-h-96 grid-cols-4 gap-2 overflow-y-auto pr-1">
+                        {filteredCoverPhotos.slice(0, coverVisibleCount).map((photo) => {
+                          const active = coverFileId === photo.drive_file_id;
+                          return (
+                            <button
+                              key={photo.id}
+                              type="button"
+                              title={photo.filename}
+                              onClick={() => setCoverFileId(photo.drive_file_id)}
+                              className={`relative aspect-square overflow-hidden border-2 transition ${
+                                active
+                                  ? "border-[var(--accent)]"
+                                  : "border-transparent opacity-80 hover:opacity-100"
+                              }`}
+                            >
+                              <img
+                                src={`/api/media/${encodeURIComponent(
+                                  initialGallery.slug
+                                )}/${encodeURIComponent(photo.drive_file_id)}?variant=thumb`}
+                                alt={photo.filename}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                              {active && (
+                                <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow">
+                                  <Check className="h-3 w-3" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {coverVisibleCount < filteredCoverPhotos.length && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setCoverVisibleCount((c) => c + 48)}
+                            className="border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs transition hover:border-[var(--accent)]"
+                          >
+                            โหลดเพิ่ม (+48)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCoverVisibleCount(filteredCoverPhotos.length)
+                            }
+                            className="border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+                          >
+                            แสดงทั้งหมด ({filteredCoverPhotos.length} ภาพ)
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
             </div>
