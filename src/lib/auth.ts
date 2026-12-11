@@ -4,8 +4,27 @@ import type { AdminSession } from "@/lib/types";
 
 const ADMIN_COOKIE_NAME = "henpab_admin_session";
 const OAUTH_STATE_COOKIE_NAME = "henpab_oauth_state";
-const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_ADMIN_IDLE_MINUTES = 30;
+const DEFAULT_ADMIN_MAX_HOURS = 12;
 const GALLERY_ACCESS_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function getAdminIdleTimeoutMs(): number {
+  const parsed = Number(process.env.ADMIN_IDLE_TIMEOUT_MINUTES);
+  const minutes =
+    Number.isFinite(parsed) && parsed >= 1 && parsed <= 480
+      ? parsed
+      : DEFAULT_ADMIN_IDLE_MINUTES;
+  return Math.round(minutes * 60 * 1000);
+}
+
+export function getAdminMaxSessionMs(): number {
+  const parsed = Number(process.env.ADMIN_MAX_SESSION_HOURS);
+  const hours =
+    Number.isFinite(parsed) && parsed >= 1 && parsed <= 168
+      ? parsed
+      : DEFAULT_ADMIN_MAX_HOURS;
+  return Math.round(hours * 60 * 60 * 1000);
+}
 
 function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
@@ -27,6 +46,9 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   const session = verifyToken<AdminSession>(token);
   if (!session) return null;
+  if (typeof session.absExp === "number" && Date.now() > session.absExp) {
+    return null;
+  }
   if (!isAdminEmailAllowed(session.email)) return null;
   return session;
 }
@@ -35,21 +57,33 @@ export async function setAdminSessionCookie(input: {
   email: string;
   name: string;
   picture?: string;
-}): Promise<void> {
+  iat?: number;
+  absExp?: number;
+}): Promise<{ exp: number; absExp: number; idleTimeoutMs: number }> {
   const cookieStore = await cookies();
+  const now = Date.now();
+  const idleTimeoutMs = getAdminIdleTimeoutMs();
+  const iat = input.iat ?? now;
+  const absExp = input.absExp ?? now + getAdminMaxSessionMs();
+  const exp = Math.min(now + idleTimeoutMs, absExp);
+
   const token = signToken<AdminSession>({
     email: input.email,
     name: input.name,
     picture: input.picture,
-    exp: Date.now() + ADMIN_SESSION_TTL_MS,
+    iat,
+    absExp,
+    exp,
   });
   cookieStore.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isProduction(),
     sameSite: "lax",
     path: "/",
-    maxAge: Math.floor(ADMIN_SESSION_TTL_MS / 1000),
+    maxAge: Math.max(1, Math.floor((exp - now) / 1000)),
   });
+
+  return { exp, absExp, idleTimeoutMs };
 }
 
 export async function clearAdminSessionCookie(): Promise<void> {

@@ -2,7 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SettingsForm } from "@/components/admin/SettingsForm";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminIdleTimeoutMs, getAdminSession } from "@/lib/auth";
 import { getOAuthConnectionSummary } from "@/lib/google-drive";
 import { getStudioSettings } from "@/lib/supabase-admin";
 
@@ -20,7 +20,12 @@ export default async function AdminSettingsPage() {
   ]);
 
   return (
-    <AdminShell session={session} settings={settings} driveStatus={driveStatus}>
+    <AdminShell
+      session={session}
+      settings={settings}
+      driveStatus={driveStatus}
+      idleTimeoutMs={getAdminIdleTimeoutMs()}
+    >
       <SettingsForm initialSettings={settings} driveStatus={driveStatus} />
     </AdminShell>
   );

@@ -2,7 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminIdleTimeoutMs, getAdminSession } from "@/lib/auth";
 import { listAllGalleriesAdmin } from "@/lib/galleries";
 import { getOAuthConnectionSummary } from "@/lib/google-drive";
 import { getStudioSettings } from "@/lib/supabase-admin";
@@ -22,7 +22,12 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <AdminShell session={session} settings={settings} driveStatus={driveStatus}>
+    <AdminShell
+      session={session}
+      settings={settings}
+      driveStatus={driveStatus}
+      idleTimeoutMs={getAdminIdleTimeoutMs()}
+    >
       <AdminDashboardClient initialGalleries={galleries} />
     </AdminShell>
   );

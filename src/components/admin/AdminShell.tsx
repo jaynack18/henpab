@@ -13,6 +13,10 @@ import {
   Settings,
   AlertCircle,
 } from "lucide-react";
+import {
+  AutoLogoutGuard,
+  LOGOUT_STORAGE_KEY,
+} from "@/components/admin/AutoLogoutGuard";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { AdminSession, StudioSettings } from "@/lib/types";
 
@@ -23,6 +27,7 @@ interface AdminShellProps {
     connected: boolean;
     accountEmail: string | null;
   };
+  idleTimeoutMs?: number;
   children: React.ReactNode;
 }
 
@@ -30,6 +35,7 @@ export function AdminShell({
   session,
   settings,
   driveStatus,
+  idleTimeoutMs = 30 * 60 * 1000,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -37,6 +43,11 @@ export function AdminShell({
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      window.localStorage.setItem(LOGOUT_STORAGE_KEY, String(Date.now()));
+    } catch {
+      // Ignore storage errors
+    }
     router.push("/admin/login");
     router.refresh();
   };
@@ -147,6 +158,12 @@ export function AdminShell({
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-8 sm:py-10">{children}</main>
+
+      <AutoLogoutGuard
+        initialExp={session.exp}
+        absExp={session.absExp}
+        idleTimeoutMs={idleTimeoutMs}
+      />
     </div>
   );
 }

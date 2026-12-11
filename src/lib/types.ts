@@ -79,6 +79,8 @@ export interface AdminSession {
   email: string;
   name: string;
   picture?: string;
+  iat?: number;
+  absExp?: number;
   exp: number;
 }
 

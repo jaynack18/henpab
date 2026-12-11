@@ -17,22 +17,30 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_state: "OAuth state ไม่ถูกต้องหรือหมดอายุ กรุณาลองเข้าสู่ระบบใหม่อีกครั้ง",
 };
 
+const REASON_MESSAGES: Record<string, string> = {
+  idle_timeout:
+    "ระบบออกจากระบบอัตโนมัติเนื่องจากไม่มีการใช้งานต่อเนื่อง เพื่อความปลอดภัย กรุณาเข้าสู่ระบบใหม่อีกครั้ง",
+  session_expired:
+    "เซสชันการเข้าสู่ระบบหมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่อีกครั้ง",
+};
+
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reason?: string }>;
 }) {
   const session = await getAdminSession();
   if (session) {
     redirect("/admin");
   }
 
-  const { error } = await searchParams;
+  const { error, reason } = await searchParams;
   const settings = await getStudioSettings();
   const googleReady = isGoogleOAuthConfigured();
   const supabaseReady = isSupabaseConfigured();
 
   const errorMessage = error ? ERROR_MESSAGES[error] || decodeURIComponent(error) : null;
+  const reasonMessage = reason ? REASON_MESSAGES[reason] || null : null;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 py-16 text-[var(--text)]">
@@ -92,6 +100,12 @@ export default async function AdminLoginPage({
               )}
             </ul>
             <p className="mt-2 opacity-80">ดูวิธีตั้งค่าทีละขั้นได้ที่ไฟล์ SETUP.md</p>
+          </div>
+        )}
+
+        {reasonMessage && (
+          <div className="mt-6 border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200">
+            {reasonMessage}
           </div>
         )}
 
