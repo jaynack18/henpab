@@ -45,15 +45,7 @@ export default async function AdminLoginPage({
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>หน้าแรก</span>
           </Link>
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/demo"
-              className="text-xs uppercase tracking-[0.18em] text-[var(--accent)] hover:underline"
-            >
-              /demo
-            </Link>
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
         </div>
 
         <div className="mt-8 text-center">

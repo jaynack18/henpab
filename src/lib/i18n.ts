@@ -3,9 +3,7 @@ import type { Locale } from "@/lib/types";
 export const dictionary = {
   th: {
     brand: {
-      demoBadge: "ตัวอย่างแกลเลอรี",
       portfolioNav: "ผลงาน",
-      demoNav: "แกลเลอรีตัวอย่าง",
       adminNav: "หลังบ้านสตูดิโอ",
       contactHeading: "ติดต่อสตูดิโอ",
       allRights: "สงวนลิขสิทธิ์",
@@ -15,12 +13,12 @@ export const dictionary = {
       headline: "บันทึกทุกช่วงเวลาสำคัญ\nให้คงอยู่เหนือการเวลา",
       subheadline:
         "ระบบส่งมอบภาพถ่ายออนไลน์คุณภาพสูงจาก Google Drive สำหรับลูกค้าคนสำคัญของเรา",
-      exploreDemo: "ชมแกลเลอรีตัวอย่าง",
+      viewPortfolio: "ชมผลงานล่าสุด",
       openAdmin: "เข้าสู่ระบบหลังบ้าน",
       featuredTitle: "แกลเลอรีล่าสุด",
       featuredEmptyTitle: "พื้นที่จัดแสดงผลงานสำหรับลูกค้า",
       featuredEmptyDesc:
-        "ยังไม่มีแกลเลอรีที่เปิดแสดงบนหน้าแรกในขณะนี้ คุณสามารถทดลองชมประสบการณ์แกลเลอรีตัวอย่าง หรือเข้าสู่ระบบหลังบ้านเพื่อเชื่อมต่อ Google Drive ได้เลย",
+        "ยังไม่มีแกลเลอรีที่เปิดแสดงบนหน้าแรกในขณะนี้ เข้าสู่ระบบหลังบ้านเพื่อเชื่อมต่อ Google Drive และเปิดแสดงผลงานได้เลย",
       photosCount: "ภาพ",
       viewGallery: "เปิดชมแกลเลอรี",
     },
@@ -39,7 +37,6 @@ export const dictionary = {
       next: "ถัดไป",
       themeLight: "โหมดสว่าง",
       themeDark: "โหมดมืด",
-      demoNotice: "คุณกำลังชมหน้าตัวอย่าง (/demo) — ปรับธีมหรือลองดาวน์โหลดได้ทันที",
     },
     download: {
       title: "ดาวน์โหลดภาพถ่าย",
@@ -94,9 +91,7 @@ export const dictionary = {
   },
   en: {
     brand: {
-      demoBadge: "Live Demo Gallery",
       portfolioNav: "Portfolio",
-      demoNav: "Demo Gallery",
       adminNav: "Studio Admin",
       contactHeading: "Get in Touch",
       allRights: "All rights reserved.",
@@ -106,12 +101,12 @@ export const dictionary = {
       headline: "Curated Stories,\nPreserved in Light",
       subheadline:
         "Editorial online photo galleries seamlessly delivered from Google Drive.",
-      exploreDemo: "Explore Demo Gallery",
+      viewPortfolio: "View Galleries",
       openAdmin: "Studio Admin",
       featuredTitle: "Featured Galleries",
       featuredEmptyTitle: "Curated Client Showcase",
       featuredEmptyDesc:
-        "No public galleries are featured yet. Explore our live demo gallery or sign in to the Studio Admin to connect Google Drive.",
+        "No public galleries are featured yet. Sign in to the Studio Admin to connect Google Drive and publish your galleries.",
       photosCount: "photos",
       viewGallery: "View Gallery",
     },
@@ -130,7 +125,6 @@ export const dictionary = {
       next: "Next",
       themeLight: "Light",
       themeDark: "Dark",
-      demoNotice: "You are viewing the interactive /demo gallery",
     },
     download: {
       title: "Download Gallery",

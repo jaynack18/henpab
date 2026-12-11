@@ -6,7 +6,6 @@ import {
   ArrowDown,
   Download,
   Maximize2,
-  Sparkles,
 } from "lucide-react";
 import { DownloadModal } from "@/components/gallery/DownloadModal";
 import { Lightbox } from "@/components/gallery/Lightbox";
@@ -17,10 +16,9 @@ import type { GalleryDetail, GalleryPhoto, StudioSettings, ThemeMode } from "@/l
 interface GalleryViewProps {
   gallery: GalleryDetail;
   settings: StudioSettings;
-  isDemo?: boolean;
 }
 
-export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewProps) {
+export function GalleryView({ gallery, settings }: GalleryViewProps) {
   const { locale, toggleLocale, t } = useLocale();
   const [theme, setTheme] = useState<ThemeMode>(gallery.theme);
   const [activeSetId, setActiveSetId] = useState<string>("all");
@@ -79,32 +77,6 @@ export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewPr
       data-theme={theme}
       className="min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
-      {/* Demo Banner */}
-      {isDemo && (
-        <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[var(--muted)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-              {t.gallery.demoNotice}
-            </span>
-            <div className="flex items-center gap-3">
-              <Link
-                href="/"
-                className="underline underline-offset-4 transition hover:text-[var(--accent)]"
-              >
-                {t.brand.portfolioNav}
-              </Link>
-              <Link
-                href="/admin"
-                className="underline underline-offset-4 transition hover:text-[var(--accent)]"
-              >
-                {t.brand.adminNav}
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Full-bleed Hero Cover */}
       <section className="relative flex min-h-[82vh] w-full items-end overflow-hidden bg-black text-white">
         {coverUrl && (

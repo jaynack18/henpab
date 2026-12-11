@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     }
 
     const cleanSlug = sanitizeSlug(parsed.data.slug);
-    if (!cleanSlug || cleanSlug === "demo" || cleanSlug === "admin" || cleanSlug === "api") {
+    if (!cleanSlug || cleanSlug === "admin" || cleanSlug === "api") {
       return NextResponse.json(
         { error: "Invalid or reserved URL slug" },
         { status: 400 }

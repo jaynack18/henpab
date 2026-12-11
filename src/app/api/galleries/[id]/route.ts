@@ -74,7 +74,7 @@ export async function PATCH(
     if (d.subtitle !== undefined) updateData.subtitle = d.subtitle?.trim() || null;
     if (d.slug !== undefined) {
       const cleanSlug = sanitizeSlug(d.slug);
-      if (!cleanSlug || cleanSlug === "demo" || cleanSlug === "admin" || cleanSlug === "api") {
+      if (!cleanSlug || cleanSlug === "admin" || cleanSlug === "api") {
         return NextResponse.json({ error: "Invalid or reserved slug" }, { status: 400 });
       }
       updateData.slug = cleanSlug;

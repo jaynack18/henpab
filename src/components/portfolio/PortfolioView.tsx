@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { GallerySummary, StudioSettings } from "@/lib/types";
@@ -93,12 +93,6 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
 
           <nav className="flex items-center gap-3 sm:gap-5">
             <Link
-              href="/demo"
-              className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] transition hover:text-[var(--text)]"
-            >
-              {t.brand.demoNav}
-            </Link>
-            <Link
               href="/admin"
               className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] transition hover:text-[var(--text)]"
             >
@@ -131,13 +125,13 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/demo"
+              <a
+                href="#portfolio"
                 className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{t.home.exploreDemo}</span>
-              </Link>
+                <span>{t.home.viewPortfolio}</span>
+                <ArrowDown className="h-3.5 w-3.5" />
+              </a>
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--accent)]"
@@ -181,7 +175,7 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
       </section>
 
       {/* Public Galleries Showcase */}
-      <section className="border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24">
+      <section id="portfolio" className="border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <div className="flex items-end justify-between border-b border-[var(--border)] pb-5">
             <div>
@@ -192,52 +186,25 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
                 {t.home.featuredTitle}
               </h2>
             </div>
-            <Link
-              href="/demo"
-              className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] underline underline-offset-4 transition hover:text-[var(--text)]"
-            >
-              {t.home.exploreDemo}
-            </Link>
           </div>
 
           {galleries.length === 0 ? (
-            <div className="mt-12 grid gap-8 border border-[var(--border)] bg-[var(--bg)] p-8 sm:grid-cols-12 sm:items-center sm:p-12">
-              <div className="sm:col-span-7">
-                <h3 className="font-editorial text-2xl font-normal sm:text-3xl">
-                  {t.home.featuredEmptyTitle}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-                  {t.home.featuredEmptyDesc}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/demo"
-                    className="inline-flex items-center gap-2 bg-[var(--text)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
-                  >
-                    <span>{t.home.exploreDemo}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
+            <div className="mt-12 border border-[var(--border)] bg-[var(--bg)] p-8 sm:p-12">
+              <h3 className="font-editorial text-2xl font-normal sm:text-3xl">
+                {t.home.featuredEmptyTitle}
+              </h3>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+                {t.home.featuredEmptyDesc}
+              </p>
+              <div className="mt-6">
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 bg-[var(--text)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+                >
+                  <span>{t.home.openAdmin}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <Link
-                href="/demo"
-                className="group relative aspect-[16/10] overflow-hidden border border-[var(--border)] sm:col-span-5"
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80"
-                  alt="Demo Gallery"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <span className="inline-block border border-white/40 bg-black/40 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.2em]">
-                    {t.brand.demoBadge}
-                  </span>
-                  <p className="font-editorial mt-1.5 text-xl">
-                    Ploy &amp; Non — The Glasshouse Wedding
-                  </p>
-                </div>
-              </Link>
             </div>
           ) : (
             <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
