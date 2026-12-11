@@ -13,6 +13,7 @@ import {
   Settings,
   AlertCircle,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { AdminSession, StudioSettings } from "@/lib/types";
 
 interface AdminShellProps {
@@ -120,6 +121,8 @@ export function AdminShell({
                 <span>เชื่อมต่อ Drive</span>
               </a>
             )}
+
+            <ThemeToggle />
 
             <Link
               href="/"

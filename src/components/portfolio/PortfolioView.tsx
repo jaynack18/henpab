@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { GallerySummary, StudioSettings } from "@/lib/types";
 
 const DEFAULT_HERO_IMAGE =
@@ -103,6 +104,7 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
             >
               {t.brand.adminNav}
             </Link>
+            <ThemeToggle />
             <button
               type="button"
               onClick={toggleLocale}

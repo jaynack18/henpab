@@ -6,13 +6,12 @@ import {
   ArrowDown,
   Download,
   Maximize2,
-  Moon,
   Sparkles,
-  Sun,
 } from "lucide-react";
 import { DownloadModal } from "@/components/gallery/DownloadModal";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { GalleryDetail, GalleryPhoto, StudioSettings, ThemeMode } from "@/lib/types";
 
 interface GalleryViewProps {
@@ -138,14 +137,11 @@ export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewPr
           </Link>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-              aria-label="Toggle theme"
-              className="rounded-full border border-white/25 bg-black/30 p-2 text-white/90 backdrop-blur-md transition hover:bg-white/20"
-            >
-              {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            </button>
+            <ThemeToggle
+              variant="overlay"
+              value={theme}
+              onToggle={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+            />
             <button
               type="button"
               onClick={toggleLocale}
@@ -216,23 +212,11 @@ export function GalleryView({ gallery, settings, isDemo = false }: GalleryViewPr
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
-            >
-              {theme === "light" ? (
-                <>
-                  <Moon className="h-3.5 w-3.5" />
-                  <span className="hidden md:inline">{t.gallery.themeDark}</span>
-                </>
-              ) : (
-                <>
-                  <Sun className="h-3.5 w-3.5" />
-                  <span className="hidden md:inline">{t.gallery.themeLight}</span>
-                </>
-              )}
-            </button>
+            <ThemeToggle
+              showLabel
+              value={theme}
+              onToggle={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+            />
 
             <button
               type="button"

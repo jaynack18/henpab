@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { StudioSettings, ThemeMode } from "@/lib/types";
 
 interface PasswordGateProps {
@@ -25,6 +26,7 @@ export function PasswordGate({
 }: PasswordGateProps) {
   const { locale, toggleLocale, t } = useLocale();
   const router = useRouter();
+  const [currentTheme, setCurrentTheme] = useState<ThemeMode>(theme);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function PasswordGate({
 
   return (
     <div
-      data-theme={theme}
+      data-theme={currentTheme}
       className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--bg)] px-6 py-16 text-[var(--text)]"
     >
       {coverUrl && (
@@ -70,13 +72,21 @@ export function PasswordGate({
         />
       )}
 
-      <button
-        type="button"
-        onClick={toggleLocale}
-        className="absolute right-6 top-6 z-20 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs font-medium tracking-wider backdrop-blur-md transition hover:border-[var(--accent)]"
-      >
-        {locale === "th" ? "EN" : "TH"}
-      </button>
+      <div className="absolute right-6 top-6 z-20 flex items-center gap-2">
+        <ThemeToggle
+          value={currentTheme}
+          onToggle={() =>
+            setCurrentTheme((prev) => (prev === "light" ? "dark" : "light"))
+          }
+        />
+        <button
+          type="button"
+          onClick={toggleLocale}
+          className="rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs font-medium tracking-wider backdrop-blur-md transition hover:border-[var(--accent)]"
+        >
+          {locale === "th" ? "EN" : "TH"}
+        </button>
+      </div>
 
       <div className="relative z-10 w-full max-w-md border border-[var(--border)] bg-[var(--surface)]/90 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-10">
         {settings.logo_url ? (

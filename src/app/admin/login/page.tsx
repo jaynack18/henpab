@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Camera } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getAdminSession } from "@/lib/auth";
 import { isGoogleOAuthConfigured } from "@/lib/google-drive";
 import { getStudioSettings, isSupabaseConfigured } from "@/lib/supabase-admin";
@@ -44,12 +45,15 @@ export default async function AdminLoginPage({
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>หน้าแรก</span>
           </Link>
-          <Link
-            href="/demo"
-            className="text-xs uppercase tracking-[0.18em] text-[var(--accent)] hover:underline"
-          >
-            /demo
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/demo"
+              className="text-xs uppercase tracking-[0.18em] text-[var(--accent)] hover:underline"
+            >
+              /demo
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="mt-8 text-center">

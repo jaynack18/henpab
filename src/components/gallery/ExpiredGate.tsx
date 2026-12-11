@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Clock, ArrowLeft } from "lucide-react";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { StudioSettings, ThemeMode } from "@/lib/types";
 
 export function ExpiredGate({
@@ -15,7 +16,8 @@ export function ExpiredGate({
   theme: ThemeMode;
   settings: StudioSettings;
 }) {
-  const { locale, t } = useLocale();
+  const { locale, toggleLocale, t } = useLocale();
+  const [currentTheme, setCurrentTheme] = useState<ThemeMode>(theme);
   const studioName =
     locale === "th"
       ? `${settings.studio_name_th} · ${settings.studio_name_en}`
@@ -23,9 +25,24 @@ export function ExpiredGate({
 
   return (
     <div
-      data-theme={theme}
-      className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 py-16 text-[var(--text)]"
+      data-theme={currentTheme}
+      className="relative flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 py-16 text-[var(--text)]"
     >
+      <div className="absolute right-6 top-6 z-20 flex items-center gap-2">
+        <ThemeToggle
+          value={currentTheme}
+          onToggle={() =>
+            setCurrentTheme((prev) => (prev === "light" ? "dark" : "light"))
+          }
+        />
+        <button
+          type="button"
+          onClick={toggleLocale}
+          className="rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3.5 py-1.5 text-xs font-medium tracking-wider backdrop-blur-md transition hover:border-[var(--accent)]"
+        >
+          {locale === "th" ? "EN" : "TH"}
+        </button>
+      </div>
       <div className="w-full max-w-md border border-[var(--border)] bg-[var(--surface)] p-10 text-center shadow-lg">
         {settings.logo_url ? (
           <img
