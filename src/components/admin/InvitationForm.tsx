@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Images,
   Loader2,
+  Music,
   Plus,
   Save,
   Sparkles,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { InvitationPhotoPickerModal } from "@/components/admin/InvitationPhotoPickerModal";
 import { INVITATION_EVENT_PRESETS } from "@/lib/invitation-presets";
+import { extractYouTubeVideoId } from "@/lib/music";
 import type {
   DressCodeColor,
   GallerySummary,
@@ -197,6 +199,7 @@ export function InvitationForm({
   const [isPublished, setIsPublished] = useState(initialInvitation?.is_published ?? true);
 
   const [pickerMode, setPickerMode] = useState<"cover" | "gallery" | null>(null);
+  const [uploadingMusic, setUploadingMusic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
@@ -230,6 +233,63 @@ export function InvitationForm({
       setGiftQrImage(dataUrl);
     } catch {
       setFeedback({ type: "err", text: "ไม่สามารถอ่านไฟล์รูป QR Code ได้" });
+    }
+  };
+
+  const handleMusicUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) {
+      setFeedback({ type: "err", text: "ไฟล์เพลงต้องมีขนาดไม่เกิน 20 MB" });
+      return;
+    }
+
+    setUploadingMusic(true);
+    setFeedback(null);
+    try {
+      const prepRes = await fetch("/api/admin/music/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type,
+          fileSize: file.size,
+        }),
+      });
+      const prepData = await prepRes.json();
+      if (!prepRes.ok || !prepData.signedUrl || !prepData.publicUrl) {
+        setFeedback({
+          type: "err",
+          text: prepData.error || "ไม่สามารถเตรียมอัปโหลดไฟล์เพลงได้",
+        });
+        return;
+      }
+
+      const uploadRes = await fetch(prepData.signedUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type || "audio/mpeg",
+          "x-upsert": "true",
+        },
+        body: file,
+      });
+
+      if (!uploadRes.ok) {
+        setFeedback({ type: "err", text: "อัปโหลดไฟล์เพลงไม่สำเร็จ กรุณาลองใหม่" });
+        return;
+      }
+
+      setMusicUrl(prepData.publicUrl);
+      setFeedback({
+        type: "ok",
+        text: `อัปโหลดเพลง "${file.name}" เรียบร้อยแล้ว (อย่าลืมกดบันทึกการ์ดเชิญ)`,
+      });
+    } catch {
+      setFeedback({ type: "err", text: "เกิดข้อผิดพลาดระหว่างอัปโหลดไฟล์เพลง" });
+    } finally {
+      setUploadingMusic(false);
     }
   };
 
@@ -812,15 +872,53 @@ export function InvitationForm({
 
             <div>
               <label className="block text-xs font-medium text-[var(--muted)]">
-                ลิงก์ไฟล์เพลง MP3 ประกอบการ์ด (ไม่บังคับ)
+                เพลงประกอบการ์ด (วางลิงก์ YouTube / MP3 หรืออัปโหลดไฟล์ MP3)
               </label>
-              <input
-                type="url"
-                value={musicUrl}
-                onChange={(e) => setMusicUrl(e.target.value)}
-                placeholder="https://.../song.mp3"
-                className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
-              />
+              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={musicUrl}
+                  onChange={(e) => setMusicUrl(e.target.value)}
+                  placeholder="https://youtu.be/... หรือ https://.../song.mp3"
+                  className="flex-1 border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
+                />
+                <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-medium transition hover:border-[var(--accent)]">
+                  {uploadingMusic ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  <span>{uploadingMusic ? "กำลังอัปโหลด..." : "อัปโหลดไฟล์ MP3"}</span>
+                  <input
+                    type="file"
+                    accept="audio/*,.mp3,.m4a,.wav,.ogg"
+                    disabled={uploadingMusic}
+                    onChange={handleMusicUpload}
+                    className="hidden"
+                  />
+                </label>
+                {musicUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setMusicUrl("")}
+                    title="ลบเพลงออก"
+                    className="inline-flex items-center justify-center border border-[var(--border)] px-3 py-2 text-xs text-red-500 hover:border-red-400"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {extractYouTubeVideoId(musicUrl) ? (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                  <Music className="h-3 w-3" />
+                  <span>ตรวจพบลิงก์ YouTube — พร้อมเล่นอัตโนมัติเมื่อแขกกดเปิดการ์ด</span>
+                </p>
+              ) : (
+                musicUrl.trim() && (
+                  <audio controls src={musicUrl} className="mt-2.5 h-9 w-full" />
+                )
+              )}
             </div>
 
             <div className="border-t border-[var(--border)] pt-4">

@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { buildYouTubeEmbedUrl, extractYouTubeVideoId } from "@/lib/music";
 import type {
   InvitationPublicView,
   PublicGuestbookEntry,
@@ -137,9 +138,16 @@ export function InvitationCardView({
   const [theme, setTheme] = useState<ThemeMode>(defaultTheme);
   const [cardOpened, setCardOpened] = useState(false);
 
-  // Audio playback
+  // Audio / YouTube playback
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const ytIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const musicPlayingRef = useRef(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
+
+  const youtubeId = useMemo(
+    () => extractYouTubeVideoId(invitation.music_url),
+    [invitation.music_url]
+  );
 
   // Live countdown
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -241,26 +249,62 @@ export function InvitationCardView({
     return { passed: false, days, hours, minutes, seconds };
   }, [nowMs, eventDateObj]);
 
+  const sendYouTubeCommand = (func: "playVideo" | "pauseVideo") => {
+    ytIframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "*"
+    );
+  };
+
   const handleOpenCard = () => {
     setCardOpened(true);
-    if (invitation.music_url && audioRef.current) {
+    if (youtubeId) {
+      musicPlayingRef.current = true;
+      setMusicPlaying(true);
+      sendYouTubeCommand("playVideo");
+    } else if (invitation.music_url && audioRef.current) {
       audioRef.current
         .play()
-        .then(() => setMusicPlaying(true))
-        .catch(() => setMusicPlaying(false));
+        .then(() => {
+          musicPlayingRef.current = true;
+          setMusicPlaying(true);
+        })
+        .catch(() => {
+          musicPlayingRef.current = false;
+          setMusicPlaying(false);
+        });
     }
   };
 
   const toggleMusic = () => {
+    if (youtubeId) {
+      if (musicPlaying) {
+        sendYouTubeCommand("pauseVideo");
+        musicPlayingRef.current = false;
+        setMusicPlaying(false);
+      } else {
+        sendYouTubeCommand("playVideo");
+        musicPlayingRef.current = true;
+        setMusicPlaying(true);
+      }
+      return;
+    }
     if (!audioRef.current) return;
     if (musicPlaying) {
       audioRef.current.pause();
+      musicPlayingRef.current = false;
       setMusicPlaying(false);
     } else {
       audioRef.current
         .play()
-        .then(() => setMusicPlaying(true))
-        .catch(() => setMusicPlaying(false));
+        .then(() => {
+          musicPlayingRef.current = true;
+          setMusicPlaying(true);
+        })
+        .catch(() => {
+          musicPlayingRef.current = false;
+          setMusicPlaying(false);
+        });
     }
   };
 
@@ -323,8 +367,23 @@ export function InvitationCardView({
       style={{ ["--invite-accent" as string]: accent }}
       className="relative min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
-      {invitation.music_url && (
-        <audio ref={audioRef} src={invitation.music_url} loop preload="none" />
+      {youtubeId ? (
+        <iframe
+          ref={ytIframeRef}
+          src={buildYouTubeEmbedUrl(youtubeId)}
+          allow="autoplay; encrypted-media"
+          title="Background Music"
+          onLoad={() => {
+            if (musicPlayingRef.current) {
+              sendYouTubeCommand("playVideo");
+            }
+          }}
+          className="pointer-events-none fixed -left-[9999px] h-[1px] w-[1px] opacity-0"
+        />
+      ) : (
+        invitation.music_url && (
+          <audio ref={audioRef} src={invitation.music_url} loop preload="none" />
+        )
       )}
 
       {/* Opening Envelope / Cover Gate */}
