@@ -45,3 +45,80 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes henpab-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes henpab-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes henpab-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: henpab-marquee-left 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  animation: henpab-marquee-right 40s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-text-left {
+  animation: henpab-marquee-left 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-text-right {
+  animation: henpab-marquee-right 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-hover-pause:hover .animate-marquee-left,
+.marquee-hover-pause:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+.animate-float-gentle {
+  animation: henpab-float 3.4s ease-in-out infinite;
+}
+
+.envelope-perspective {
+  perspective: 1400px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-marquee-text-left,
+  .animate-marquee-text-right,
+  .animate-float-gentle {
+    animation: none !important;
+  }
+}

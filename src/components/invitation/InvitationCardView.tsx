@@ -14,15 +14,25 @@ import {
   Heart,
   Images,
   Loader2,
-  MailOpen,
   MapPin,
-  Music,
   Send,
   Sparkles,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
+import {
+  PhotoCollageMarquee,
+  type JoinedPhotoItem,
+} from "@/components/invitation/PhotoCollageMarquee";
+import {
+  ScrollDriftText,
+  ScrollReveal,
+} from "@/components/invitation/ScrollMotion";
+import {
+  ScrollEnvelopeHero,
+  WeddingEnvelopeOverlay,
+} from "@/components/invitation/WeddingEnvelope";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { buildYouTubeEmbedUrl, extractYouTubeVideoId } from "@/lib/music";
 import type {
@@ -178,29 +188,46 @@ export function InvitationCardView({
     return () => window.clearInterval(id);
   }, []);
 
+  const coverViewUrl = resolveMediaSrc(invitation.slug, invitation.cover_image, "view");
+  const embedMapUrl = useMemo(() => buildEmbedMapUrl(invitation), [invitation]);
+
+  const joinedPhotos = useMemo<JoinedPhotoItem[]>(() => {
+    const items: JoinedPhotoItem[] = [];
+    for (let i = 0; i < invitation.gallery_photos.length; i++) {
+      const p = invitation.gallery_photos[i];
+      const thumb = resolveMediaSrc(invitation.slug, p, "thumb");
+      const view = resolveMediaSrc(invitation.slug, p, "view");
+      if (thumb && view) {
+        items.push({ thumb, view, alt: p.filename || `Photo ${i + 1}` });
+      }
+    }
+    if (items.length === 0 && coverViewUrl) {
+      items.push({
+        thumb: coverViewUrl,
+        view: coverViewUrl,
+        alt: invitation.title,
+      });
+    }
+    return items;
+  }, [invitation.gallery_photos, invitation.slug, invitation.title, coverViewUrl]);
+
   useEffect(() => {
-    if (lightboxIndex === null) return;
+    if (lightboxIndex === null || joinedPhotos.length === 0) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIndex(null);
       else if (e.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
-          prev === null
-            ? null
-            : (prev - 1 + invitation.gallery_photos.length) %
-              invitation.gallery_photos.length
+          prev === null ? null : (prev - 1 + joinedPhotos.length) % joinedPhotos.length
         );
       } else if (e.key === "ArrowRight") {
         setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % invitation.gallery_photos.length
+          prev === null ? null : (prev + 1) % joinedPhotos.length
         );
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxIndex, invitation.gallery_photos.length]);
-
-  const coverViewUrl = resolveMediaSrc(invitation.slug, invitation.cover_image, "view");
-  const embedMapUrl = useMemo(() => buildEmbedMapUrl(invitation), [invitation]);
+  }, [lightboxIndex, joinedPhotos.length]);
 
   const eventDateObj = useMemo(() => new Date(invitation.event_date), [invitation.event_date]);
   const formattedThaiDate = useMemo(() => {
@@ -256,8 +283,7 @@ export function InvitationCardView({
     );
   };
 
-  const handleOpenCard = () => {
-    setCardOpened(true);
+  const startMusicOnOpen = () => {
     if (youtubeId) {
       musicPlayingRef.current = true;
       setMusicPlaying(true);
@@ -360,12 +386,13 @@ export function InvitationCardView({
 
   const isRomantic = invitation.template === "romantic";
   const accent = invitation.accent_color || "#8c7a5b";
+  const studioDisplayName = `${settings.studio_name_th} — ${settings.studio_name_en}`;
 
   return (
     <div
       data-theme={theme}
       style={{ ["--invite-accent" as string]: accent }}
-      className="relative min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
+      className="relative min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
       {youtubeId ? (
         <iframe
@@ -386,66 +413,23 @@ export function InvitationCardView({
         )
       )}
 
-      {/* Opening Envelope / Cover Gate */}
+      {/* 3D Wedding Envelope Opening Overlay */}
       {!cardOpened && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black text-white">
-          {coverViewUrl && (
-            <img
-              src={coverViewUrl}
-              alt={invitation.title}
-              className="absolute inset-0 h-full w-full scale-105 object-cover opacity-55 blur-[2px]"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/60" />
-
-          <div className="relative z-10 mx-auto max-w-lg px-6 text-center">
-            {settings.logo_url && (
-              <img
-                src={settings.logo_url}
-                alt={settings.studio_name_en}
-                className="mx-auto mb-6 h-7 w-auto object-contain opacity-85"
-              />
-            )}
-
-            <p className="text-[11px] uppercase tracking-[0.32em] text-white/75">
-              {EVENT_LABELS[invitation.event_type].en}
-            </p>
-
-            {guestTo && (
-              <div className="mt-5 inline-block rounded-full border border-white/30 bg-white/10 px-5 py-1.5 text-xs tracking-wider backdrop-blur-md">
-                เรียนเชิญ <span className="font-medium">{guestTo}</span>
-              </div>
-            )}
-
-            <h1 className="font-editorial mt-5 text-4xl font-light leading-tight tracking-tight sm:text-6xl">
-              {invitation.title}
-            </h1>
-            {invitation.subtitle && (
-              <p className="mt-3 text-sm tracking-wide text-white/80">
-                {invitation.subtitle}
-              </p>
-            )}
-            <p className="mt-4 text-xs uppercase tracking-[0.22em] text-white/75">
-              {formattedThaiDate}
-            </p>
-
-            <button
-              type="button"
-              onClick={handleOpenCard}
-              className="mt-9 inline-flex items-center gap-2.5 rounded-full border border-white/50 bg-white px-8 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-black shadow-2xl transition hover:scale-[1.03]"
-            >
-              <MailOpen className="h-4 w-4" />
-              <span>เปิดการ์ดเชิญ</span>
-            </button>
-
-            {invitation.music_url && (
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-white/65">
-                <Music className="h-3 w-3" />
-                <span>มีเสียงเพลงประกอบการ์ด</span>
-              </p>
-            )}
-          </div>
-        </div>
+        <WeddingEnvelopeOverlay
+          title={invitation.title}
+          subtitle={invitation.subtitle}
+          dateText={formattedThaiDate}
+          eventLabel={EVENT_LABELS[invitation.event_type].en}
+          coverUrl={coverViewUrl}
+          logoUrl={settings.logo_url}
+          studioName={studioDisplayName}
+          guestTo={guestTo}
+          hasMusic={Boolean(invitation.music_url)}
+          accentColor={accent}
+          template={invitation.template}
+          onStartMusic={startMusicOnOpen}
+          onOpened={() => setCardOpened(true)}
+        />
       )}
 
       {/* Floating Top-Right Theme & Music Controls */}
@@ -470,157 +454,182 @@ export function InvitationCardView({
         />
       </div>
 
-      {/* Main Mobile-First Editorial Card Column */}
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-8 sm:pt-16">
-        {/* Hero Cover Section */}
+      {/* Main Editorial Card Column */}
+      <main className="mx-auto max-w-4xl px-4 pb-24 pt-12 sm:px-8 sm:pt-20">
+        {/* Hero Cover Section with Bold Typography + Scroll-Triggered Envelope Photo Reveal */}
         <section className="text-center">
-          <p
-            className="text-[11px] font-medium uppercase tracking-[0.3em]"
-            style={{ color: accent }}
-          >
-            {EVENT_LABELS[invitation.event_type].th}
-          </p>
-
-          {guestTo && (
-            <p className="mt-3 text-xs tracking-wider text-[var(--muted)]">
-              ด้วยความยินดีขอเรียนเชิญ <span className="font-medium text-[var(--text)]">{guestTo}</span>
-            </p>
-          )}
-
-          <h1 className="font-editorial mt-3 text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl">
-            {invitation.title}
-          </h1>
-
-          {invitation.subtitle && (
-            <p className="mt-3 text-sm tracking-wide text-[var(--muted)] sm:text-base">
-              {invitation.subtitle}
-            </p>
-          )}
-
-          {coverViewUrl && (
-            <div
-              className={`mx-auto mt-8 max-w-md overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-xl ${
-                isRomantic ? "rounded-t-[999px] p-2.5 pb-2.5" : ""
-              }`}
+          <ScrollReveal variant="up">
+            <p
+              className="text-xs font-medium uppercase tracking-[0.34em] sm:text-sm"
+              style={{ color: accent }}
             >
-              <div
-                className={`aspect-[3/4] overflow-hidden ${
-                  isRomantic ? "rounded-t-[999px]" : ""
-                }`}
-              >
-                <img
-                  src={coverViewUrl}
-                  alt={invitation.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              {EVENT_LABELS[invitation.event_type].th}
+            </p>
+
+            {guestTo && (
+              <p className="mt-4 text-sm tracking-wider text-[var(--muted)] sm:text-base">
+                ด้วยความยินดีขอเรียนเชิญ{" "}
+                <span className="font-semibold text-[var(--text)]">{guestTo}</span>
+              </p>
+            )}
+
+            <h1 className="font-editorial mt-4 text-5xl font-light leading-[1.04] tracking-tight sm:text-7xl md:text-8xl">
+              {invitation.title}
+            </h1>
+
+            {invitation.subtitle && (
+              <p className="mx-auto mt-4 max-w-2xl text-base tracking-wide text-[var(--muted)] sm:text-xl">
+                {invitation.subtitle}
+              </p>
+            )}
+          </ScrollReveal>
+
+          {coverViewUrl ? (
+            <ScrollEnvelopeHero
+              coverUrl={coverViewUrl}
+              title={invitation.title}
+              dateText={formattedThaiDate}
+              accentColor={accent}
+              template={invitation.template}
+              onReplayEnvelope={() => setCardOpened(false)}
+            />
+          ) : (
+            <div className="mx-auto mt-8 max-w-md border border-[var(--border)] bg-[var(--surface)] p-12">
+              <p className="font-editorial text-4xl">{invitation.title}</p>
             </div>
           )}
 
           {/* Date, Time & Save the Date */}
-          <div className="mt-8 space-y-2">
-            <p className="font-editorial text-2xl font-normal sm:text-3xl">
-              {formattedThaiDate}
-            </p>
-            {formattedTime && (
-              <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
-                {formattedTime}
+          <ScrollReveal variant="up" delay={120}>
+            <div className="mt-10 space-y-2.5">
+              <p className="font-editorial text-3xl font-normal sm:text-5xl">
+                {formattedThaiDate}
               </p>
-            )}
-          </div>
+              {formattedTime && (
+                <p className="text-sm uppercase tracking-[0.24em] text-[var(--muted)] sm:text-base">
+                  {formattedTime}
+                </p>
+              )}
+            </div>
+          </ScrollReveal>
 
           {/* Live Countdown */}
           {countdown && !countdown.passed && (
-            <div className="mx-auto mt-7 grid max-w-md grid-cols-4 gap-2 sm:gap-3">
-              {[
-                { val: countdown.days, label: "วัน / Days" },
-                { val: countdown.hours, label: "ชม. / Hrs" },
-                { val: countdown.minutes, label: "นาที / Min" },
-                { val: countdown.seconds, label: "วินาที / Sec" },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="border border-[var(--border)] bg-[var(--surface)] py-3"
-                >
-                  <p className="font-editorial text-2xl font-normal sm:text-3xl">
-                    {String(item.val).padStart(2, "0")}
-                  </p>
-                  <p className="mt-0.5 text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                    {item.label}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <ScrollReveal variant="zoom" delay={180}>
+              <div className="mx-auto mt-9 grid max-w-lg grid-cols-4 gap-2.5 sm:gap-4">
+                {[
+                  { val: countdown.days, label: "วัน / Days" },
+                  { val: countdown.hours, label: "ชม. / Hrs" },
+                  { val: countdown.minutes, label: "นาที / Min" },
+                  { val: countdown.seconds, label: "วินาที / Sec" },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="border border-[var(--border)] bg-[var(--surface)] py-4 shadow-sm"
+                  >
+                    <p className="font-editorial text-3xl font-normal sm:text-5xl">
+                      {String(item.val).padStart(2, "0")}
+                    </p>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                      {item.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
           )}
 
           {/* Add to Calendar Buttons */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <a
-              href={buildGoogleCalendarUrl(invitation)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs transition hover:border-[var(--invite-accent)]"
-            >
-              <CalendarPlus className="h-3.5 w-3.5" style={{ color: accent }} />
-              <span>เพิ่มลง Google Calendar</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => downloadIcsFile(invitation)}
-              className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs text-[var(--muted)] transition hover:border-[var(--invite-accent)] hover:text-[var(--text)]"
-            >
-              <span>บันทึกไฟล์ปฏิทิน (.ics)</span>
-            </button>
-          </div>
+          <ScrollReveal variant="up" delay={240}>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={buildGoogleCalendarUrl(invitation)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-xs font-medium transition hover:border-[var(--invite-accent)] sm:text-sm"
+              >
+                <CalendarPlus className="h-4 w-4" style={{ color: accent }} />
+                <span>เพิ่มลง Google Calendar</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => downloadIcsFile(invitation)}
+                className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-xs text-[var(--muted)] transition hover:border-[var(--invite-accent)] hover:text-[var(--text)] sm:text-sm"
+              >
+                <span>บันทึกไฟล์ปฏิทิน (.ics)</span>
+              </button>
+            </div>
+          </ScrollReveal>
         </section>
+
+        {/* Scroll-Driven Moving Typography Banner #1 */}
+        <div className="my-14 border-y border-[var(--border)]">
+          <ScrollDriftText
+            text={`A DAY TO REMEMBER  ✦  ${invitation.title.toUpperCase()}  ✦  A LOVE TO CELEBRATE  ✦  ${invitation.title.toUpperCase()}  ✦`}
+            direction="left"
+            speed={130}
+            className="font-editorial text-3xl font-light italic tracking-wide sm:text-5xl md:text-6xl"
+          />
+        </div>
 
         {/* Hosts & Greeting */}
         {(invitation.hosts_text || invitation.greeting_text) && (
-          <section className="mt-14 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
-            <Sparkles className="mx-auto h-4 w-4" style={{ color: accent }} />
-            {invitation.hosts_text && (
-              <p className="mt-4 whitespace-pre-line text-sm font-medium leading-relaxed sm:text-base">
-                {invitation.hosts_text}
-              </p>
-            )}
-            {invitation.greeting_text && (
-              <p className="mx-auto mt-4 max-w-xl whitespace-pre-line text-sm leading-relaxed text-[var(--muted)]">
-                {invitation.greeting_text}
-              </p>
-            )}
-          </section>
+          <ScrollReveal variant="up">
+            <section
+              className={`border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-12 ${
+                isRomantic ? "rounded-3xl" : ""
+              }`}
+            >
+              <Sparkles className="mx-auto h-5 w-5" style={{ color: accent }} />
+              {invitation.hosts_text && (
+                <p className="font-editorial mt-5 whitespace-pre-line text-xl font-normal leading-relaxed sm:text-3xl">
+                  {invitation.hosts_text}
+                </p>
+              )}
+              {invitation.greeting_text && (
+                <p className="mx-auto mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-[var(--muted)] sm:text-xl">
+                  {invitation.greeting_text}
+                </p>
+              )}
+            </section>
+          </ScrollReveal>
         )}
 
         {/* Schedule Timeline */}
         {invitation.schedule_items.length > 0 && (
-          <section className="mt-14">
-            <div className="text-center">
-              <p
-                className="text-[11px] uppercase tracking-[0.26em]"
-                style={{ color: accent }}
-              >
-                Schedule
-              </p>
-              <h2 className="font-editorial mt-1 text-3xl font-light">กำหนดการ</h2>
-            </div>
-
-            <div className="mt-7 divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
-              {invitation.schedule_items.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col gap-2 px-6 py-5 sm:flex-row sm:items-center sm:gap-8"
+          <section className="mt-16">
+            <ScrollReveal variant="up">
+              <div className="text-center">
+                <p
+                  className="text-xs uppercase tracking-[0.28em]"
+                  style={{ color: accent }}
                 >
-                  <div className="flex shrink-0 items-center gap-2 sm:w-32">
-                    <Clock className="h-3.5 w-3.5" style={{ color: accent }} />
-                    <span className="font-editorial text-xl font-normal">{item.time}</span>
+                  Schedule
+                </p>
+                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                  กำหนดการ
+                </h2>
+              </div>
+            </ScrollReveal>
+
+            <div className="mt-8 divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+              {invitation.schedule_items.map((item, idx) => (
+                <ScrollReveal key={idx} variant={idx % 2 === 0 ? "left" : "right"} delay={idx * 70}>
+                  <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
+                    <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
+                      <Clock className="h-4 w-4" style={{ color: accent }} />
+                      <span className="font-editorial text-2xl font-normal sm:text-4xl">
+                        {item.time}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-base font-medium sm:text-xl">{item.title}</p>
+                      {item.detail && (
+                        <p className="mt-1 text-sm text-[var(--muted)]">{item.detail}</p>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium">{item.title}</p>
-                    {item.detail && (
-                      <p className="mt-0.5 text-xs text-[var(--muted)]">{item.detail}</p>
-                    )}
-                  </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </section>
@@ -628,134 +637,137 @@ export function InvitationCardView({
 
         {/* Dress Code */}
         {(invitation.dress_code_colors.length > 0 || invitation.dress_code_note) && (
-          <section className="mt-14 border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-            <p
-              className="text-[11px] uppercase tracking-[0.26em]"
-              style={{ color: accent }}
-            >
-              Dress Code
-            </p>
-            <h2 className="font-editorial mt-1 text-3xl font-light">ธีมสีการแต่งกาย</h2>
-            {invitation.dress_code_note && (
-              <p className="mt-2 text-xs text-[var(--muted)]">
-                {invitation.dress_code_note}
+          <ScrollReveal variant="zoom">
+            <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
+              <p
+                className="text-xs uppercase tracking-[0.28em]"
+                style={{ color: accent }}
+              >
+                Dress Code
               </p>
-            )}
-            {invitation.dress_code_colors.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
-                {invitation.dress_code_colors.map((c, idx) => (
-                  <div key={idx} className="flex flex-col items-center gap-1.5">
-                    <span
-                      className="h-10 w-10 rounded-full border border-[var(--border)] shadow-sm"
-                      style={{ backgroundColor: c.hex }}
-                    />
-                    <span className="text-[11px] text-[var(--muted)]">{c.name}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+              <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl">
+                ธีมสีการแต่งกาย
+              </h2>
+              {invitation.dress_code_note && (
+                <p className="mt-3 text-sm text-[var(--muted)] sm:text-base">
+                  {invitation.dress_code_note}
+                </p>
+              )}
+              {invitation.dress_code_colors.length > 0 && (
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-6">
+                  {invitation.dress_code_colors.map((c, idx) => (
+                    <div key={idx} className="flex flex-col items-center gap-2">
+                      <span
+                        className="h-12 w-12 rounded-full border border-[var(--border)] shadow-md sm:h-14 sm:w-14"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      <span className="text-xs font-medium text-[var(--muted)]">{c.name}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </ScrollReveal>
         )}
 
         {/* Venue & Google Maps */}
         {(invitation.venue_name || invitation.venue_address || invitation.google_maps_url) && (
-          <section className="mt-14">
-            <div className="text-center">
-              <p
-                className="text-[11px] uppercase tracking-[0.26em]"
-                style={{ color: accent }}
-              >
-                Location
-              </p>
-              <h2 className="font-editorial mt-1 text-3xl font-light">สถานที่จัดงาน</h2>
-            </div>
-
-            <div className="mt-6 border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-              {invitation.venue_name && (
-                <p className="text-base font-medium">{invitation.venue_name}</p>
-              )}
-              {invitation.venue_address && (
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-                  {invitation.venue_address}
-                </p>
-              )}
-
-              {embedMapUrl && (
-                <div className="mt-5 aspect-[16/10] w-full overflow-hidden border border-[var(--border)]">
-                  <iframe
-                    src={embedMapUrl}
-                    title={invitation.venue_name || "Venue Map"}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              )}
-
-              {(invitation.google_maps_url || invitation.venue_name) && (
-                <a
-                  href={
-                    invitation.google_maps_url ||
-                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      [invitation.venue_name, invitation.venue_address]
-                        .filter(Boolean)
-                        .join(" ")
-                    )}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+          <section className="mt-16">
+            <ScrollReveal variant="up">
+              <div className="text-center">
+                <p
+                  className="text-xs uppercase tracking-[0.28em]"
+                  style={{ color: accent }}
                 >
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>เปิดแผนที่ Google Maps</span>
-                </a>
-              )}
-            </div>
+                  Location
+                </p>
+                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                  สถานที่จัดงาน
+                </h2>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal variant="up" delay={100}>
+              <div className="mt-7 border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-8">
+                {invitation.venue_name && (
+                  <p className="font-editorial text-2xl font-normal sm:text-3xl">
+                    {invitation.venue_name}
+                  </p>
+                )}
+                {invitation.venue_address && (
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {invitation.venue_address}
+                  </p>
+                )}
+
+                {embedMapUrl && (
+                  <div className="mt-6 aspect-[16/10] w-full overflow-hidden border border-[var(--border)]">
+                    <iframe
+                      src={embedMapUrl}
+                      title={invitation.venue_name || "Venue Map"}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                )}
+
+                {(invitation.google_maps_url || invitation.venue_name) && (
+                  <a
+                    href={
+                      invitation.google_maps_url ||
+                      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        [invitation.venue_name, invitation.venue_address]
+                          .filter(Boolean)
+                          .join(" ")
+                      )}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-6 inline-flex items-center gap-2 bg-[var(--text)] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90 sm:text-sm"
+                  >
+                    <MapPin className="h-4 w-4" />
+                    <span>เปิดแผนที่ Google Maps</span>
+                  </a>
+                )}
+              </div>
+            </ScrollReveal>
           </section>
         )}
 
-        {/* Gallery Photos & Link to Full Drive Gallery */}
-        {(invitation.gallery_photos.length > 0 || invitation.linked_gallery_slug) && (
-          <section className="mt-14">
-            <div className="text-center">
-              <p
-                className="text-[11px] uppercase tracking-[0.26em]"
-                style={{ color: accent }}
-              >
-                Moments
-              </p>
-              <h2 className="font-editorial mt-1 text-3xl font-light">ภาพความทรงจำ</h2>
-            </div>
-
-            {invitation.gallery_photos.length > 0 && (
-              <div className="mt-6 columns-2 gap-3 sm:columns-3">
-                {invitation.gallery_photos.map((photo, idx) => {
-                  const thumb = resolveMediaSrc(invitation.slug, photo, "thumb");
-                  if (!thumb) return null;
-                  return (
-                    <button
-                      key={`${photo.fileId || photo.url}-${idx}`}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      className="group mb-3 block w-full break-inside-avoid overflow-hidden border border-[var(--border)] bg-[var(--surface)]"
-                    >
-                      <img
-                        src={thumb}
-                        alt={photo.filename || `Photo ${idx + 1}`}
-                        loading="lazy"
-                        className="h-auto w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                      />
-                    </button>
-                  );
-                })}
+        {/* Joined Photo Collage Strip + Kinetic Moving Typography */}
+        {(joinedPhotos.length > 0 || invitation.linked_gallery_slug) && (
+          <section className="mt-16">
+            <ScrollReveal variant="up">
+              <div className="text-center">
+                <p
+                  className="text-xs uppercase tracking-[0.28em]"
+                  style={{ color: accent }}
+                >
+                  Moments
+                </p>
+                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                  ภาพความทรงจำ
+                </h2>
               </div>
+            </ScrollReveal>
+
+            {joinedPhotos.length > 0 && (
+              <PhotoCollageMarquee
+                photos={joinedPhotos}
+                title={invitation.title}
+                subtitle={invitation.subtitle}
+                dateText={formattedThaiDate}
+                accentColor={accent}
+                onPhotoClick={(idx) => setLightboxIndex(idx)}
+              />
             )}
 
             {invitation.linked_gallery_slug && (
-              <div className="mt-6 text-center">
+              <div className="mt-4 text-center">
                 <Link
                   href={`/g/${encodeURIComponent(invitation.linked_gallery_slug)}`}
-                  className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] transition hover:border-[var(--invite-accent)]"
+                  className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--invite-accent)] sm:text-sm"
                 >
                   <Images className="h-4 w-4" style={{ color: accent }} />
                   <span>เปิดชมแกลเลอรีภาพทั้งหมด</span>
@@ -767,79 +779,92 @@ export function InvitationCardView({
 
         {/* e-Gift / QR Code Section */}
         {invitation.gift_enabled && (
-          <section className="mt-14 border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-            <Gift className="mx-auto h-5 w-5" style={{ color: accent }} />
-            <h2 className="font-editorial mt-2 text-3xl font-light">
-              {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
-            </h2>
+          <ScrollReveal variant="up">
+            <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
+              <Gift className="mx-auto h-6 w-6" style={{ color: accent }} />
+              <h2 className="font-editorial mt-3 text-4xl font-light sm:text-5xl">
+                {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
+              </h2>
 
-            {invitation.gift_qr_image && (
-              <div className="mx-auto mt-5 w-52 overflow-hidden border border-[var(--border)] bg-white p-2.5 shadow-sm">
-                <img
-                  src={invitation.gift_qr_image}
-                  alt="QR Code"
-                  className="h-auto w-full object-contain"
-                />
-              </div>
-            )}
+              {invitation.gift_qr_image && (
+                <div className="mx-auto mt-6 w-56 overflow-hidden border border-[var(--border)] bg-white p-3 shadow-sm">
+                  <img
+                    src={invitation.gift_qr_image}
+                    alt="QR Code"
+                    className="h-auto w-full object-contain"
+                  />
+                </div>
+              )}
 
-            {(invitation.gift_bank_name ||
-              invitation.gift_account_name ||
-              invitation.gift_account_number) && (
-              <div className="mx-auto mt-5 max-w-sm space-y-1.5 border border-[var(--border)] bg-[var(--bg)] p-4 text-xs">
-                {invitation.gift_bank_name && (
-                  <p className="font-medium text-[var(--text)]">
-                    {invitation.gift_bank_name}
-                  </p>
-                )}
-                {invitation.gift_account_name && (
-                  <p className="text-[var(--muted)]">{invitation.gift_account_name}</p>
-                )}
-                {invitation.gift_account_number && (
-                  <div className="flex items-center justify-center gap-2 pt-1">
-                    <span className="font-mono text-sm font-medium tracking-wider">
-                      {invitation.gift_account_number}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyAccount}
-                      className="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] transition hover:border-[var(--invite-accent)]"
-                    >
-                      {copiedAcc ? (
-                        <>
-                          <Check className="h-3 w-3 text-emerald-600" />
-                          <span>คัดลอกแล้ว</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          <span>คัดลอก</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
+              {(invitation.gift_bank_name ||
+                invitation.gift_account_name ||
+                invitation.gift_account_number) && (
+                <div className="mx-auto mt-6 max-w-md space-y-2 border border-[var(--border)] bg-[var(--bg)] p-5 text-sm">
+                  {invitation.gift_bank_name && (
+                    <p className="font-medium text-[var(--text)]">
+                      {invitation.gift_bank_name}
+                    </p>
+                  )}
+                  {invitation.gift_account_name && (
+                    <p className="text-[var(--muted)]">{invitation.gift_account_name}</p>
+                  )}
+                  {invitation.gift_account_number && (
+                    <div className="flex items-center justify-center gap-2 pt-1">
+                      <span className="font-mono text-base font-medium tracking-wider sm:text-lg">
+                        {invitation.gift_account_number}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyAccount}
+                        className="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs transition hover:border-[var(--invite-accent)]"
+                      >
+                        {copiedAcc ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            <span>คัดลอกแล้ว</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>คัดลอก</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          </ScrollReveal>
         )}
+
+        {/* Scroll-Driven Moving Typography Banner #2 */}
+        <div className="my-14 border-y border-[var(--border)]">
+          <ScrollDriftText
+            text={`WE WARMLY INVITE YOU  ✦  JOIN US & CELEBRATE  ✦  ${formattedThaiDate}  ✦`}
+            direction="right"
+            speed={120}
+            className="font-editorial text-2xl font-light uppercase tracking-[0.22em] text-[var(--muted)] sm:text-4xl md:text-5xl"
+          />
+        </div>
 
         {/* RSVP & Guestbook Form */}
         {(invitation.rsvp_enabled || invitation.guestbook_enabled) && (
-          <section className="mt-14 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
-            <div className="text-center">
-              <p
-                className="text-[11px] uppercase tracking-[0.26em]"
-                style={{ color: accent }}
-              >
-                RSVP &amp; Wishes
-              </p>
-              <h2 className="font-editorial mt-1 text-3xl font-light">
-                {invitation.rsvp_enabled
-                  ? "ตอบรับการร่วมงาน & เขียนคำอวยพร"
-                  : "สมุดอวยพรออนไลน์"}
-              </h2>
-            </div>
+          <ScrollReveal variant="up">
+            <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-12">
+              <div className="text-center">
+                <p
+                  className="text-xs uppercase tracking-[0.28em]"
+                  style={{ color: accent }}
+                >
+                  RSVP &amp; Wishes
+                </p>
+                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl">
+                  {invitation.rsvp_enabled
+                    ? "ตอบรับการร่วมงาน & เขียนคำอวยพร"
+                    : "สมุดอวยพรออนไลน์"}
+                </h2>
+              </div>
 
             <form onSubmit={handleSubmitRsvp} className="mt-7 space-y-4">
               {/* Honeypot field for bot filtering */}
@@ -1011,7 +1036,8 @@ export function InvitationCardView({
                 </div>
               </div>
             )}
-          </section>
+            </section>
+          </ScrollReveal>
         )}
 
         {/* Studio Credit Footer */}
@@ -1033,7 +1059,7 @@ export function InvitationCardView({
       </main>
 
       {/* Lightbox for Invitation Gallery Photos */}
-      {lightboxIndex !== null && invitation.gallery_photos[lightboxIndex] && (
+      {lightboxIndex !== null && joinedPhotos[lightboxIndex] && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 px-4"
           onClick={(e) => {
@@ -1048,14 +1074,13 @@ export function InvitationCardView({
             <X className="h-5 w-5" />
           </button>
 
-          {invitation.gallery_photos.length > 1 && (
+          {joinedPhotos.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={() =>
                   setLightboxIndex(
-                    (lightboxIndex - 1 + invitation.gallery_photos.length) %
-                      invitation.gallery_photos.length
+                    (lightboxIndex - 1 + joinedPhotos.length) % joinedPhotos.length
                   )
                 }
                 className="fixed left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 p-2.5 text-white hover:bg-white/20"
@@ -1065,7 +1090,7 @@ export function InvitationCardView({
               <button
                 type="button"
                 onClick={() =>
-                  setLightboxIndex((lightboxIndex + 1) % invitation.gallery_photos.length)
+                  setLightboxIndex((lightboxIndex + 1) % joinedPhotos.length)
                 }
                 className="fixed right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 p-2.5 text-white hover:bg-white/20"
               >
@@ -1075,14 +1100,8 @@ export function InvitationCardView({
           )}
 
           <img
-            src={
-              resolveMediaSrc(
-                invitation.slug,
-                invitation.gallery_photos[lightboxIndex],
-                "view"
-              ) || ""
-            }
-            alt={invitation.gallery_photos[lightboxIndex]?.filename || "Photo"}
+            src={joinedPhotos[lightboxIndex]?.view || ""}
+            alt={joinedPhotos[lightboxIndex]?.alt || "Photo"}
             className="max-h-[86vh] max-w-full object-contain"
           />
         </div>
