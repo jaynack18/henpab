@@ -108,3 +108,86 @@ export interface AdminPhotoItem {
   width: number;
   height: number;
 }
+
+export type InvitationEventType = "wedding" | "ordination" | "graduation" | "event";
+export type InvitationTemplate = "minimal" | "romantic" | "dark";
+export type RsvpAttendance = "yes" | "no" | "maybe";
+
+export interface InvitationMediaItem {
+  type: "drive" | "url";
+  fileId?: string;
+  gallerySlug?: string;
+  filename?: string;
+  url?: string;
+}
+
+export interface InvitationScheduleItem {
+  time: string;
+  title: string;
+  detail?: string;
+}
+
+export interface DressCodeColor {
+  name: string;
+  hex: string;
+}
+
+export interface InvitationPublicView {
+  id: string;
+  slug: string;
+  event_type: InvitationEventType;
+  template: InvitationTemplate;
+  accent_color: string;
+  title: string;
+  subtitle: string | null;
+  hosts_text: string | null;
+  greeting_text: string | null;
+  event_date: string;
+  event_end_time: string | null;
+  venue_name: string | null;
+  venue_address: string | null;
+  google_maps_url: string | null;
+  google_maps_embed_url: string | null;
+  cover_image: InvitationMediaItem | null;
+  gallery_photos: InvitationMediaItem[];
+  linked_gallery_slug: string | null;
+  schedule_items: InvitationScheduleItem[];
+  dress_code_note: string | null;
+  dress_code_colors: DressCodeColor[];
+  rsvp_enabled: boolean;
+  guestbook_enabled: boolean;
+  gift_enabled: boolean;
+  gift_title: string | null;
+  gift_bank_name: string | null;
+  gift_account_name: string | null;
+  gift_account_number: string | null;
+  gift_qr_image: string | null;
+  music_url: string | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvitationRecord extends InvitationPublicView {
+  rsvp_access_key: string;
+  rsvp_count?: number;
+}
+
+export interface InvitationRsvp {
+  id: string;
+  invitation_id: string;
+  guest_name: string;
+  phone: string | null;
+  attending: RsvpAttendance;
+  guest_count: number;
+  note: string | null;
+  blessing: string | null;
+  created_at: string;
+}
+
+export interface PublicGuestbookEntry {
+  id: string;
+  guest_name: string;
+  blessing: string;
+  created_at: string;
+}

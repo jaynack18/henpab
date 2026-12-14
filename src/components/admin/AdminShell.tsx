@@ -10,6 +10,7 @@ import {
   FolderPlus,
   LayoutGrid,
   LogOut,
+  Mail,
   Settings,
   AlertCircle,
 } from "lucide-react";
@@ -55,6 +56,7 @@ export function AdminShell({
   const navItems = [
     { href: "/admin", label: "แกลเลอรีทั้งหมด", icon: LayoutGrid },
     { href: "/admin/galleries/new", label: "สร้างแกลเลอรีใหม่", icon: FolderPlus },
+    { href: "/admin/invitations", label: "การ์ดเชิญออนไลน์", icon: Mail },
     { href: "/admin/settings", label: "ตั้งค่าสตูดิโอ", icon: Settings },
   ];
 
