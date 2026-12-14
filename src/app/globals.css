@@ -37,6 +37,34 @@ body {
   font-family: var(--font-serif), var(--font-sans), Georgia, serif;
 }
 
+.invite-typography-scope {
+  font-family: var(--font-invite-thai), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0.035em;
+}
+
+.font-invite-script {
+  font-family: var(--font-invite-script), var(--font-invite-thai), Georgia, cursive;
+  letter-spacing: 0;
+}
+
+.font-invite-serif {
+  font-family: var(--font-invite-serif), var(--font-invite-thai), Georgia, serif;
+}
+
+.font-invite-mono {
+  font-family: var(--font-invite-mono), var(--font-invite-thai), ui-monospace, monospace;
+  letter-spacing: 0;
+}
+
+.font-invite-banner {
+  font-family: var(--font-invite-banner), var(--font-invite-thai), system-ui, sans-serif;
+}
+
+.font-invite-thai {
+  font-family: var(--font-invite-thai), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0.05em;
+}
+
 /* Hide scrollbars cleanly for horizontal set tabs */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

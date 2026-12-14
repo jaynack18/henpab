@@ -87,11 +87,13 @@ export function WeddingEnvelopeOverlay({
           </div>
         )}
 
-        <h1 className="font-editorial mt-3 text-4xl font-normal leading-tight tracking-tight sm:text-6xl">
+        <h1 className="font-invite-script mt-3 text-5xl font-normal leading-[1.18] sm:text-7xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 text-sm tracking-wide text-white/80">{subtitle}</p>
+          <p className="font-invite-serif mt-1.5 text-base tracking-wide text-white/80 sm:text-lg">
+            {subtitle}
+          </p>
         )}
 
         {/* 3D Interactive Wedding Envelope + Sliding Photo Card */}
@@ -129,14 +131,14 @@ export function WeddingEnvelopeOverlay({
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-[#faf6ef] p-4 text-[#181816]">
                   <Heart className="h-6 w-6" style={{ color: accentColor }} />
-                  <p className="font-editorial mt-2 text-2xl">{title}</p>
+                  <p className="font-invite-script mt-2 text-3xl">{title}</p>
                 </div>
               )}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent p-3 text-left text-white">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-white/80">
                   {dateText}
                 </p>
-                <p className="font-editorial text-lg leading-tight">{title}</p>
+                <p className="font-invite-script text-2xl leading-tight">{title}</p>
               </div>
             </div>
 
@@ -323,7 +325,7 @@ export function ScrollEnvelopeHero({
               >
                 <Heart className="h-3.5 w-3.5 fill-current" />
               </div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--muted)]">
+              <p className="font-invite-serif text-xs font-medium uppercase tracking-[0.24em] text-[var(--muted)]">
                 {dateText}
               </p>
             </div>

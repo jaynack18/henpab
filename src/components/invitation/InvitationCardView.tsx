@@ -476,12 +476,12 @@ export function InvitationCardView({
               </p>
             )}
 
-            <h1 className="font-editorial mt-4 text-5xl font-light leading-[1.04] tracking-tight sm:text-7xl md:text-8xl">
+            <h1 className="font-invite-script mt-4 text-6xl font-normal leading-[1.16] sm:text-8xl md:text-[6.25rem]">
               {invitation.title}
             </h1>
 
             {invitation.subtitle && (
-              <p className="mx-auto mt-4 max-w-2xl text-base tracking-wide text-[var(--muted)] sm:text-xl">
+              <p className="mx-auto mt-4 max-w-2xl font-invite-serif text-lg tracking-wide text-[var(--muted)] sm:text-2xl">
                 {invitation.subtitle}
               </p>
             )}
@@ -498,14 +498,14 @@ export function InvitationCardView({
             />
           ) : (
             <div className="mx-auto mt-8 max-w-md border border-[var(--border)] bg-[var(--surface)] p-12">
-              <p className="font-editorial text-4xl">{invitation.title}</p>
+              <p className="font-invite-script text-5xl">{invitation.title}</p>
             </div>
           )}
 
           {/* Date, Time & Save the Date */}
           <ScrollReveal variant="up" delay={120}>
             <div className="mt-10 space-y-2.5">
-              <p className="font-editorial text-3xl font-normal sm:text-5xl">
+              <p className="font-invite-serif text-3xl font-normal sm:text-5xl">
                 {formattedThaiDate}
               </p>
               {formattedTime && (
@@ -530,7 +530,7 @@ export function InvitationCardView({
                     key={item.label}
                     className="border border-[var(--border)] bg-[var(--surface)] py-4 shadow-sm"
                   >
-                    <p className="font-editorial text-3xl font-normal sm:text-5xl">
+                    <p className="font-invite-serif text-3xl font-normal sm:text-5xl">
                       {String(item.val).padStart(2, "0")}
                     </p>
                     <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--muted)]">
@@ -576,7 +576,7 @@ export function InvitationCardView({
               `A Love to Celebrate — ${formattedThaiDate}`,
             ]}
             intervalMs={4200}
-            className="font-editorial text-2xl font-light italic tracking-wide text-[var(--text)] sm:text-4xl md:text-5xl"
+            className="font-invite-mono text-base font-light uppercase tracking-[0.16em] text-[var(--text)] sm:text-xl md:text-2xl"
           />
         </ScrollReveal>
 
@@ -590,12 +590,12 @@ export function InvitationCardView({
             >
               <Sparkles className="mx-auto h-5 w-5" style={{ color: palette.highlight }} />
               {invitation.hosts_text && (
-                <p className="font-editorial mt-5 whitespace-pre-line text-xl font-normal leading-relaxed sm:text-3xl">
+                <p className="font-invite-serif mt-5 whitespace-pre-line text-xl font-normal leading-relaxed sm:text-3xl">
                   {invitation.hosts_text}
                 </p>
               )}
               {invitation.greeting_text && (
-                <p className="mx-auto mt-5 max-w-2xl whitespace-pre-line text-base leading-relaxed text-[var(--muted)] sm:text-xl">
+                <p className="font-invite-mono mx-auto mt-5 max-w-2xl whitespace-pre-line text-sm font-light leading-loose text-[var(--muted)] sm:text-base">
                   {invitation.greeting_text}
                 </p>
               )}
@@ -609,12 +609,12 @@ export function InvitationCardView({
             <ScrollReveal variant="up">
               <div className="text-center">
                 <p
-                  className="text-xs uppercase tracking-[0.28em]"
+                  className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                   style={{ color: palette.highlight }}
                 >
                   Schedule
                 </p>
-                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
                   กำหนดการ
                 </h2>
               </div>
@@ -626,7 +626,7 @@ export function InvitationCardView({
                   <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
                     <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
                       <Clock className="h-4 w-4" style={{ color: palette.highlight }} />
-                      <span className="font-editorial text-2xl font-normal sm:text-4xl">
+                      <span className="font-invite-serif text-2xl font-normal sm:text-4xl">
                         {item.time}
                       </span>
                     </div>
@@ -648,12 +648,12 @@ export function InvitationCardView({
           <ScrollReveal variant="zoom">
             <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
               <p
-                className="text-xs uppercase tracking-[0.28em]"
+                className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                 style={{ color: palette.highlight }}
               >
                 Dress Code
               </p>
-              <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl">
+              <h2 className="font-invite-thai mt-1.5 text-4xl font-light sm:text-5xl">
                 ธีมสีการแต่งกาย
               </h2>
               {invitation.dress_code_note && (
@@ -684,12 +684,12 @@ export function InvitationCardView({
             <ScrollReveal variant="up">
               <div className="text-center">
                 <p
-                  className="text-xs uppercase tracking-[0.28em]"
+                  className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                   style={{ color: palette.highlight }}
                 >
                   Location
                 </p>
-                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
                   สถานที่จัดงาน
                 </h2>
               </div>
@@ -698,7 +698,7 @@ export function InvitationCardView({
             <ScrollReveal variant="up" delay={100}>
               <div className="mt-7 border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-8">
                 {invitation.venue_name && (
-                  <p className="font-editorial text-2xl font-normal sm:text-3xl">
+                  <p className="font-invite-serif text-2xl font-normal sm:text-3xl">
                     {invitation.venue_name}
                   </p>
                 )}
@@ -749,12 +749,12 @@ export function InvitationCardView({
             <ScrollReveal variant="up">
               <div className="text-center">
                 <p
-                  className="text-xs uppercase tracking-[0.28em]"
+                  className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                   style={{ color: palette.highlight }}
                 >
                   Moments
                 </p>
-                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-1.5 text-4xl font-light sm:text-5xl md:text-6xl">
                   ภาพความทรงจำ
                 </h2>
               </div>
@@ -791,7 +791,7 @@ export function InvitationCardView({
           <ScrollReveal variant="up">
             <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
               <Gift className="mx-auto h-6 w-6" style={{ color: palette.highlight }} />
-              <h2 className="font-editorial mt-3 text-4xl font-light sm:text-5xl">
+              <h2 className="font-invite-thai mt-3 text-4xl font-light sm:text-5xl">
                 {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
               </h2>
 
@@ -819,7 +819,7 @@ export function InvitationCardView({
                   )}
                   {invitation.gift_account_number && (
                     <div className="flex items-center justify-center gap-2 pt-1">
-                      <span className="font-mono text-base font-medium tracking-wider sm:text-lg">
+                      <span className="font-invite-mono text-base font-medium tracking-wider sm:text-lg">
                         {invitation.gift_account_number}
                       </span>
                       <button
@@ -859,7 +859,7 @@ export function InvitationCardView({
               formattedThaiDate,
             ]}
             intervalMs={4400}
-            className="font-editorial text-xl font-light uppercase tracking-[0.22em] text-[var(--muted)] sm:text-3xl md:text-4xl"
+            className="font-invite-banner text-xl font-light uppercase tracking-[0.36em] text-[var(--muted)] sm:text-3xl sm:tracking-[0.48em] md:text-4xl"
           />
         </ScrollReveal>
 
@@ -869,12 +869,12 @@ export function InvitationCardView({
             <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-12">
               <div className="text-center">
                 <p
-                  className="text-xs uppercase tracking-[0.28em]"
+                  className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                   style={{ color: palette.highlight }}
                 >
                   RSVP &amp; Wishes
                 </p>
-                <h2 className="font-editorial mt-1.5 text-4xl font-light sm:text-5xl">
+                <h2 className="font-invite-thai mt-1.5 text-4xl font-light sm:text-5xl">
                   {invitation.rsvp_enabled
                     ? "ตอบรับการร่วมงาน & เขียนคำอวยพร"
                     : "สมุดอวยพรออนไลน์"}
@@ -1077,7 +1077,7 @@ export function InvitationCardView({
                 className="mx-auto h-7 w-auto object-contain"
               />
             ) : (
-              <span className="font-editorial text-lg text-[var(--text)]">
+              <span className="font-invite-serif text-lg italic text-[var(--text)]">
                 {settings.studio_name_th} — {settings.studio_name_en}
               </span>
             )}
