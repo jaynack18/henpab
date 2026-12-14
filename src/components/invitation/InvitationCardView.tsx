@@ -26,21 +26,20 @@ import {
   type JoinedPhotoItem,
 } from "@/components/invitation/PhotoCollageMarquee";
 import {
-  ScrollDriftText,
+  FadeCycleText,
   ScrollReveal,
 } from "@/components/invitation/ScrollMotion";
 import {
   ScrollEnvelopeHero,
   WeddingEnvelopeOverlay,
 } from "@/components/invitation/WeddingEnvelope";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { deriveInvitationPalette } from "@/lib/invitation-theme";
 import { buildYouTubeEmbedUrl, extractYouTubeVideoId } from "@/lib/music";
 import type {
   InvitationPublicView,
   PublicGuestbookEntry,
   RsvpAttendance,
   StudioSettings,
-  ThemeMode,
 } from "@/lib/types";
 
 interface InvitationCardViewProps {
@@ -144,8 +143,6 @@ export function InvitationCardView({
   settings,
   guestTo,
 }: InvitationCardViewProps) {
-  const defaultTheme: ThemeMode = invitation.template === "dark" ? "dark" : "light";
-  const [theme, setTheme] = useState<ThemeMode>(defaultTheme);
   const [cardOpened, setCardOpened] = useState(false);
 
   // Audio / YouTube playback
@@ -386,12 +383,22 @@ export function InvitationCardView({
 
   const isRomantic = invitation.template === "romantic";
   const accent = invitation.accent_color || "#8c7a5b";
+  const palette = deriveInvitationPalette(accent);
   const studioDisplayName = `${settings.studio_name_th} — ${settings.studio_name_en}`;
 
   return (
     <div
-      data-theme={theme}
-      style={{ ["--invite-accent" as string]: accent }}
+      style={
+        {
+          "--bg": palette.bg,
+          "--surface": palette.surface,
+          "--text": palette.text,
+          "--muted": palette.muted,
+          "--border": palette.border,
+          "--accent": palette.highlight,
+          "--invite-accent": palette.highlight,
+        } as React.CSSProperties
+      }
       className="relative min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
       {youtubeId ? (
@@ -448,10 +455,6 @@ export function InvitationCardView({
             )}
           </button>
         )}
-        <ThemeToggle
-          value={theme}
-          onToggle={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-        />
       </div>
 
       {/* Main Editorial Card Column */}
@@ -461,7 +464,7 @@ export function InvitationCardView({
           <ScrollReveal variant="up">
             <p
               className="text-xs font-medium uppercase tracking-[0.34em] sm:text-sm"
-              style={{ color: accent }}
+              style={{ color: palette.highlight }}
             >
               {EVENT_LABELS[invitation.event_type].th}
             </p>
@@ -548,7 +551,7 @@ export function InvitationCardView({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-xs font-medium transition hover:border-[var(--invite-accent)] sm:text-sm"
               >
-                <CalendarPlus className="h-4 w-4" style={{ color: accent }} />
+                <CalendarPlus className="h-4 w-4" style={{ color: palette.highlight }} />
                 <span>เพิ่มลง Google Calendar</span>
               </a>
               <button
@@ -562,15 +565,20 @@ export function InvitationCardView({
           </ScrollReveal>
         </section>
 
-        {/* Scroll-Driven Moving Typography Banner #1 */}
-        <div className="my-14 border-y border-[var(--border)]">
-          <ScrollDriftText
-            text={`A DAY TO REMEMBER  ✦  ${invitation.title.toUpperCase()}  ✦  A LOVE TO CELEBRATE  ✦  ${invitation.title.toUpperCase()}  ✦`}
-            direction="left"
-            speed={130}
-            className="font-editorial text-3xl font-light italic tracking-wide sm:text-5xl md:text-6xl"
+        {/* Fade Typography Editorial Divider #1 */}
+        <ScrollReveal
+          variant="fade"
+          className="my-14 border-y border-[var(--border)] py-8 text-center sm:py-10"
+        >
+          <FadeCycleText
+            phrases={[
+              `A Day to Remember — ${invitation.title}`,
+              `A Love to Celebrate — ${formattedThaiDate}`,
+            ]}
+            intervalMs={4200}
+            className="font-editorial text-2xl font-light italic tracking-wide text-[var(--text)] sm:text-4xl md:text-5xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* Hosts & Greeting */}
         {(invitation.hosts_text || invitation.greeting_text) && (
@@ -580,7 +588,7 @@ export function InvitationCardView({
                 isRomantic ? "rounded-3xl" : ""
               }`}
             >
-              <Sparkles className="mx-auto h-5 w-5" style={{ color: accent }} />
+              <Sparkles className="mx-auto h-5 w-5" style={{ color: palette.highlight }} />
               {invitation.hosts_text && (
                 <p className="font-editorial mt-5 whitespace-pre-line text-xl font-normal leading-relaxed sm:text-3xl">
                   {invitation.hosts_text}
@@ -602,7 +610,7 @@ export function InvitationCardView({
               <div className="text-center">
                 <p
                   className="text-xs uppercase tracking-[0.28em]"
-                  style={{ color: accent }}
+                  style={{ color: palette.highlight }}
                 >
                   Schedule
                 </p>
@@ -617,7 +625,7 @@ export function InvitationCardView({
                 <ScrollReveal key={idx} variant={idx % 2 === 0 ? "left" : "right"} delay={idx * 70}>
                   <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
                     <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
-                      <Clock className="h-4 w-4" style={{ color: accent }} />
+                      <Clock className="h-4 w-4" style={{ color: palette.highlight }} />
                       <span className="font-editorial text-2xl font-normal sm:text-4xl">
                         {item.time}
                       </span>
@@ -641,7 +649,7 @@ export function InvitationCardView({
             <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
               <p
                 className="text-xs uppercase tracking-[0.28em]"
-                style={{ color: accent }}
+                style={{ color: palette.highlight }}
               >
                 Dress Code
               </p>
@@ -677,7 +685,7 @@ export function InvitationCardView({
               <div className="text-center">
                 <p
                   className="text-xs uppercase tracking-[0.28em]"
-                  style={{ color: accent }}
+                  style={{ color: palette.highlight }}
                 >
                   Location
                 </p>
@@ -742,7 +750,7 @@ export function InvitationCardView({
               <div className="text-center">
                 <p
                   className="text-xs uppercase tracking-[0.28em]"
-                  style={{ color: accent }}
+                  style={{ color: palette.highlight }}
                 >
                   Moments
                 </p>
@@ -759,6 +767,7 @@ export function InvitationCardView({
                 subtitle={invitation.subtitle}
                 dateText={formattedThaiDate}
                 accentColor={accent}
+                highlightColor={palette.highlight}
                 onPhotoClick={(idx) => setLightboxIndex(idx)}
               />
             )}
@@ -769,7 +778,7 @@ export function InvitationCardView({
                   href={`/g/${encodeURIComponent(invitation.linked_gallery_slug)}`}
                   className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--invite-accent)] sm:text-sm"
                 >
-                  <Images className="h-4 w-4" style={{ color: accent }} />
+                  <Images className="h-4 w-4" style={{ color: palette.highlight }} />
                   <span>เปิดชมแกลเลอรีภาพทั้งหมด</span>
                 </Link>
               </div>
@@ -781,7 +790,7 @@ export function InvitationCardView({
         {invitation.gift_enabled && (
           <ScrollReveal variant="up">
             <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
-              <Gift className="mx-auto h-6 w-6" style={{ color: accent }} />
+              <Gift className="mx-auto h-6 w-6" style={{ color: palette.highlight }} />
               <h2 className="font-editorial mt-3 text-4xl font-light sm:text-5xl">
                 {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
               </h2>
@@ -838,15 +847,21 @@ export function InvitationCardView({
           </ScrollReveal>
         )}
 
-        {/* Scroll-Driven Moving Typography Banner #2 */}
-        <div className="my-14 border-y border-[var(--border)]">
-          <ScrollDriftText
-            text={`WE WARMLY INVITE YOU  ✦  JOIN US & CELEBRATE  ✦  ${formattedThaiDate}  ✦`}
-            direction="right"
-            speed={120}
-            className="font-editorial text-2xl font-light uppercase tracking-[0.22em] text-[var(--muted)] sm:text-4xl md:text-5xl"
+        {/* Fade Typography Editorial Divider #2 */}
+        <ScrollReveal
+          variant="fade"
+          className="my-14 border-y border-[var(--border)] py-7 text-center sm:py-9"
+        >
+          <FadeCycleText
+            phrases={[
+              "We Warmly Invite You",
+              "Join Us & Celebrate Our Love",
+              formattedThaiDate,
+            ]}
+            intervalMs={4400}
+            className="font-editorial text-xl font-light uppercase tracking-[0.22em] text-[var(--muted)] sm:text-3xl md:text-4xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* RSVP & Guestbook Form */}
         {(invitation.rsvp_enabled || invitation.guestbook_enabled) && (
@@ -855,7 +870,7 @@ export function InvitationCardView({
               <div className="text-center">
                 <p
                   className="text-xs uppercase tracking-[0.28em]"
-                  style={{ color: accent }}
+                  style={{ color: palette.highlight }}
                 >
                   RSVP &amp; Wishes
                 </p>
@@ -889,7 +904,8 @@ export function InvitationCardView({
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="เช่น คุณสมชาย ใจดี"
-                    className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--invite-accent)]"
+                    style={{ backgroundColor: palette.inputBg }}
+                    className="mt-1.5 w-full border border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--invite-accent)]"
                   />
                 </div>
                 <div>
@@ -901,7 +917,8 @@ export function InvitationCardView({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="08x-xxx-xxxx"
-                    className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--invite-accent)]"
+                    style={{ backgroundColor: palette.inputBg }}
+                    className="mt-1.5 w-full border border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--invite-accent)]"
                   />
                 </div>
               </div>
@@ -943,10 +960,18 @@ export function InvitationCardView({
                         <select
                           value={guestCount}
                           onChange={(e) => setGuestCount(Number(e.target.value))}
-                          className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--invite-accent)]"
+                          style={{ backgroundColor: palette.inputBg }}
+                    className="mt-1.5 w-full border border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--invite-accent)]"
                         >
                           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                            <option key={n} value={n}>
+                            <option
+                              key={n}
+                              value={n}
+                              style={{
+                                backgroundColor: palette.optionBg,
+                                color: palette.optionText,
+                              }}
+                            >
                               {n} ท่าน
                             </option>
                           ))}
@@ -963,7 +988,8 @@ export function InvitationCardView({
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="ไม่บังคับ"
-                        className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--invite-accent)]"
+                        style={{ backgroundColor: palette.inputBg }}
+                    className="mt-1.5 w-full border border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--invite-accent)]"
                       />
                     </div>
                   </div>
@@ -980,7 +1006,8 @@ export function InvitationCardView({
                     value={blessing}
                     onChange={(e) => setBlessing(e.target.value)}
                     placeholder="ร่วมเขียนคำอวยพร..."
-                    className="mt-1.5 w-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--invite-accent)]"
+                    style={{ backgroundColor: palette.inputBg }}
+                    className="mt-1.5 w-full border border-[var(--border)] px-3.5 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--invite-accent)]"
                   />
                 </div>
               )}
@@ -1018,7 +1045,7 @@ export function InvitationCardView({
             {invitation.guestbook_enabled && guestbook.length > 0 && (
               <div className="mt-10 border-t border-[var(--border)] pt-8">
                 <h3 className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
-                  <Heart className="h-3.5 w-3.5" style={{ color: accent }} />
+                  <Heart className="h-3.5 w-3.5" style={{ color: palette.highlight }} />
                   <span>คำอวยพรจากแขก ({guestbook.length})</span>
                 </h3>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">

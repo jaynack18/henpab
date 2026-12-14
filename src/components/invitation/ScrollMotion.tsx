@@ -2,9 +2,66 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
+interface FadeCycleTextProps {
+  phrases: string[];
+  className?: string;
+  intervalMs?: number;
+  style?: React.CSSProperties;
+}
+
+export function FadeCycleText({
+  phrases,
+  className = "",
+  intervalMs = 4200,
+  style,
+}: FadeCycleTextProps) {
+  const cleanPhrases = phrases.filter((p) => p.trim().length > 0);
+  const [index, setIndex] = useState(0);
+  const [fadingOut, setFadingOut] = useState(false);
+
+  useEffect(() => {
+    if (cleanPhrases.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const intervalId = setInterval(() => {
+      setFadingOut(true);
+      timeoutId = setTimeout(() => {
+        setIndex((prev) => (prev + 1) % cleanPhrases.length);
+        setFadingOut(false);
+      }, 450);
+    }, intervalMs);
+
+    return () => {
+      clearInterval(intervalId);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [cleanPhrases.length, intervalMs]);
+
+  if (cleanPhrases.length === 0) return null;
+
+  const activeText = cleanPhrases[index % cleanPhrases.length];
+
+  return (
+    <span
+      style={style}
+      className={`inline-block transition-all duration-700 ease-out ${
+        fadingOut ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
+      } ${className}`}
+    >
+      {activeText}
+    </span>
+  );
+}
+
 interface ScrollRevealProps {
   children: React.ReactNode;
-  variant?: "up" | "left" | "right" | "zoom";
+  variant?: "up" | "left" | "right" | "zoom" | "fade";
   delay?: number;
   className?: string;
 }
@@ -39,7 +96,9 @@ export function ScrollReveal({
   }, []);
 
   const hiddenTransform =
-    variant === "left"
+    variant === "fade"
+      ? "opacity-0 translate-y-2"
+      : variant === "left"
       ? "-translate-x-10 opacity-0"
       : variant === "right"
       ? "translate-x-10 opacity-0"

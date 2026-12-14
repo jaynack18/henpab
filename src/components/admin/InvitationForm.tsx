@@ -41,7 +41,16 @@ interface InvitationFormProps {
   initialRsvps?: InvitationRsvp[];
 }
 
-const ACCENT_PRESETS = ["#8c7a5b", "#b68d65", "#7f8f77", "#9a6c73", "#4c5b6e", "#c6b08a"];
+const ACCENT_PRESETS = [
+  "#8c7a5b",
+  "#b68d65",
+  "#7f8f77",
+  "#9a6c73",
+  "#4c5b6e",
+  "#c6b08a",
+  "#f4efe6",
+  "#efe5dc",
+];
 
 function toSlug(input: string): string {
   return input
@@ -513,7 +522,7 @@ export function InvitationForm({
 
             <div>
               <label className="block text-xs font-medium text-[var(--muted)]">
-                สีธีมหลัก (Accent Color)
+                สีธีมหลัก &amp; สีพื้นหลังการ์ด (Theme Background Color)
               </label>
               <div className="mt-2 flex flex-wrap items-center gap-2.5">
                 {ACCENT_PRESETS.map((hex) => (
