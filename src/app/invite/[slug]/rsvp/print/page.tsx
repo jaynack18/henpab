@@ -83,15 +83,25 @@ export default async function RsvpPrintPdfPage({
   const maybeCount = rsvps.filter((r) => r.attending === "maybe").length;
   const noCount = rsvps.filter((r) => r.attending === "no").length;
 
-  const formattedEventDate = invitation.event_date
-    ? new Intl.DateTimeFormat("th-TH", {
+  const formattedEventDate = (() => {
+    const raw = (invitation.event_date || "").trim();
+    if (!raw) return null;
+    try {
+      const parsed = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+        ? new Date(`${raw}T00:00:00+07:00`)
+        : new Date(raw);
+      if (Number.isNaN(parsed.getTime())) return raw;
+      return new Intl.DateTimeFormat("th-TH", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
         timeZone: "Asia/Bangkok",
-      }).format(new Date(`${invitation.event_date}T00:00:00+07:00`))
-    : null;
+      }).format(parsed);
+    } catch {
+      return raw;
+    }
+  })();
 
   const exportedAt = new Intl.DateTimeFormat("th-TH", {
     dateStyle: "medium",
