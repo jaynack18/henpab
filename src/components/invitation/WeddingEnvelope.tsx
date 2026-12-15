@@ -55,7 +55,7 @@ export function WeddingEnvelopeOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-4 py-8 transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-8 transition-opacity duration-500 ${
         stage === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{ backgroundColor: "#1b140e" }}
@@ -79,17 +79,17 @@ export function WeddingEnvelopeOverlay({
           />
         )}
 
-        <p className="font-invite-serif text-xs uppercase tracking-[0.34em] text-[#e6d5b8]/85">
+        <p className="font-invite-serif text-sm uppercase tracking-[0.3em] text-[#e6d5b8]/85 sm:text-base">
           {eventLabel}
         </p>
 
         {guestTo && (
-          <div className="mt-3 inline-block rounded-full border border-[#e6d5b8]/35 bg-[#f7efe0]/10 px-5 py-1.5 text-sm tracking-normal backdrop-blur-md">
+          <div className="mt-3 inline-block rounded-full border border-[#e6d5b8]/35 bg-[#f7efe0]/10 px-5 py-1.5 text-base tracking-normal backdrop-blur-md">
             เรียนเชิญ <span className="font-semibold">{guestTo}</span>
           </div>
         )}
 
-        <h1 className="font-invite-script mt-3 text-5xl font-normal leading-[1.18] sm:text-7xl">
+        <h1 className="font-invite-script mt-3 text-5xl font-normal leading-[1.28] sm:text-7xl">
           {title}
         </h1>
         {subtitle && (
@@ -113,7 +113,7 @@ export function WeddingEnvelopeOverlay({
               handleOpen();
             }
           }}
-          className="envelope-perspective group relative mt-8 w-full max-w-[340px] cursor-pointer pt-20 sm:max-w-[380px] sm:pt-24"
+          className="envelope-perspective group relative mt-8 w-full max-w-[340px] cursor-pointer pt-28 sm:max-w-[380px] sm:pt-32"
         >
           <div
             className="relative aspect-[360/230] w-full rounded-b-md border border-[#b4966e]/50 shadow-[0_28px_65px_rgba(0,0,0,0.68)]"
@@ -123,7 +123,7 @@ export function WeddingEnvelopeOverlay({
             <div
               className={`absolute inset-x-5 top-5 bottom-4 z-10 border border-[#bfa582] bg-[#fbf5e9] p-2 shadow-2xl transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 stage !== "idle"
-                  ? "-translate-y-[58%] scale-[1.03] delay-200 shadow-[0_28px_50px_rgba(0,0,0,0.45)]"
+                  ? "-translate-y-[42%] scale-[1.03] delay-200 shadow-[0_28px_50px_rgba(0,0,0,0.45)]"
                   : "translate-y-0"
               }`}
             >
@@ -141,7 +141,7 @@ export function WeddingEnvelopeOverlay({
                 )}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f160e]/80 via-[#1f160e]/25 to-transparent p-3 text-left text-[#faf1e1]">
                   <p
-                    className={`font-invite-serif text-[11px] text-[#f0dec0]/85 ${
+                    className={`font-invite-serif text-xs text-[#f0dec0]/90 sm:text-sm ${
                       /[\u0E00-\u0E7F]/.test(dateText)
                         ? "tracking-normal"
                         : "uppercase tracking-[0.22em]"
@@ -228,14 +228,14 @@ export function WeddingEnvelopeOverlay({
         <button
           type="button"
           onClick={handleOpen}
-          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-xs font-medium tracking-normal text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0]"
+          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-sm font-medium tracking-normal text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0] sm:text-base"
         >
           <MailOpen className="h-4 w-4 text-[#7c2f2c]" />
           <span>{stage === "idle" ? "แตะเพื่อเปิดซองเชิญ" : "กำลังเปิดซอง..."}</span>
         </button>
 
         {hasMusic && (
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#e6d5b8]/80">
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-[#e6d5b8]/85">
             <Music className="h-3.5 w-3.5" />
             <span>มีเพลงบรรเลงประกอบการ์ด</span>
           </p>
@@ -298,8 +298,8 @@ export function ScrollEnvelopeHero({
   const sealColor = "#7c2f2c";
 
   // Photo glides upward out of the vintage envelope pocket as user scrolls
-  const slideY = 18 - progress * 68;
-  const cardScale = 0.96 + progress * 0.05;
+  const slideY = 12 - progress * 34;
+  const cardScale = 0.96 + progress * 0.04;
 
   return (
     <div ref={containerRef} className="mx-auto mt-14 max-w-md pt-10 sm:max-w-lg sm:pt-14">
@@ -328,7 +328,7 @@ export function ScrollEnvelopeHero({
           </div>
 
           {/* 100% Opaque Vintage Envelope Front Pocket */}
-          <div className="relative z-20 -mt-28 h-36 w-full overflow-hidden rounded-b-lg sm:-mt-32 sm:h-40">
+          <div className="relative z-20 -mt-24 h-40 w-full overflow-hidden rounded-b-lg sm:-mt-28 sm:h-44">
             <svg viewBox="0 0 400 160" preserveAspectRatio="none" className="h-full w-full">
               <polygon points="0,0 202,102 0,160" fill={pocketSide} />
               <polygon points="400,0 198,102 400,160" fill="#dfd0b6" />
@@ -349,12 +349,12 @@ export function ScrollEnvelopeHero({
               />
             </svg>
 
-            <div className="absolute inset-x-0 bottom-2.5 flex flex-col items-center text-center">
-              <div className="mb-1 flex justify-center">
+            <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 px-4 text-center">
+              <div className="flex justify-center">
                 <VintageWaxSeal color={sealColor || accentColor} size="sm" />
               </div>
               <p
-                className={`font-invite-serif text-xs font-medium text-[#55422d] ${
+                className={`font-invite-serif text-sm font-medium leading-snug text-[#55422d] ${
                   /[\u0E00-\u0E7F]/.test(dateText)
                     ? "tracking-normal"
                     : "uppercase tracking-[0.24em]"
@@ -369,7 +369,7 @@ export function ScrollEnvelopeHero({
         <button
           type="button"
           onClick={onReplayEnvelope}
-          className="mt-5 inline-flex items-center gap-1.5 text-xs text-[var(--muted)] underline underline-offset-4 transition hover:text-[var(--text)]"
+          className="mt-5 inline-flex items-center gap-1.5 text-sm text-[var(--muted)] underline underline-offset-4 transition hover:text-[var(--text)]"
         >
           <RotateCcw className="h-3 w-3" />
           <span>เปิดดูเอฟเฟกต์ซองแต่งงานอีกครั้ง</span>

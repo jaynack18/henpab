@@ -73,7 +73,7 @@ export function PhotoCollageMarquee({
       <ScrollReveal variant="fade" className="mx-auto mb-6 max-w-4xl px-6 text-center">
         <p
           style={{ color: displayHighlight }}
-          className="font-invite-banner text-xs font-light uppercase tracking-[0.38em] sm:text-sm sm:tracking-[0.48em]"
+          className="font-invite-banner text-sm font-light uppercase tracking-[0.38em] sm:text-base sm:tracking-[0.48em]"
         >
           <FadeCycleText phrases={fadePhrases} intervalMs={3800} />
         </p>
@@ -124,7 +124,7 @@ export function PhotoCollageMarquee({
         {dateText ? (
           <p
             style={{ color: displayHighlight }}
-            className={`font-invite-serif mt-2 text-xs font-medium sm:text-sm ${
+            className={`font-invite-serif mt-2 text-base font-medium leading-snug sm:text-lg ${
               dateHasThai ? "tracking-normal" : "uppercase tracking-[0.32em]"
             }`}
           >
@@ -176,7 +176,7 @@ export function PhotoCollageMarquee({
           ]}
           intervalMs={4600}
           style={{ color: displayHighlight }}
-          className="font-invite-banner text-xs font-light uppercase tracking-[0.38em] sm:text-sm sm:tracking-[0.48em]"
+          className="font-invite-banner text-sm font-light uppercase tracking-[0.38em] sm:text-base sm:tracking-[0.48em]"
         />
       </ScrollReveal>
     </section>

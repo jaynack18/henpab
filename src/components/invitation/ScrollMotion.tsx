@@ -17,6 +17,7 @@ export function FadeCycleText({
 }: FadeCycleTextProps) {
   const cleanPhrases = phrases.filter((p) => p.trim().length > 0);
   const [index, setIndex] = useState(0);
+  const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
     if (cleanPhrases.length <= 1) return;
@@ -27,42 +28,53 @@ export function FadeCycleText({
       return;
     }
 
+    let swapTimer: ReturnType<typeof setTimeout> | null = null;
     const intervalId = setInterval(() => {
-      setIndex((prev) => (prev + 1) % cleanPhrases.length);
+      setFadingOut(true);
+      swapTimer = setTimeout(() => {
+        setIndex((prev) => (prev + 1) % cleanPhrases.length);
+        setFadingOut(false);
+      }, 380);
     }, intervalMs);
 
     return () => {
       clearInterval(intervalId);
+      if (swapTimer) clearTimeout(swapTimer);
     };
   }, [cleanPhrases.length, intervalMs]);
 
   if (cleanPhrases.length === 0) return null;
 
   const activeIdx = index % cleanPhrases.length;
+  const activePhrase = cleanPhrases[activeIdx];
+  const activeContainsThai = /[\u0E00-\u0E7F]/.test(activePhrase);
 
   return (
     <span
       style={style}
       className={`inline-grid w-full place-items-center text-center ${className}`}
     >
-      {cleanPhrases.map((phrase, idx) => {
-        const isActive = idx === activeIdx;
-        const containsThai = /[\u0E00-\u0E7F]/.test(phrase);
-        return (
-          <span
-            key={`${idx}-${phrase}`}
-            aria-hidden={!isActive}
-            style={containsThai ? { letterSpacing: "normal" } : undefined}
-            className={`col-start-1 row-start-1 transition-all duration-700 ease-out ${
-              isActive
-                ? "translate-y-0 opacity-100"
-                : "pointer-events-none translate-y-1 select-none opacity-0"
-            }`}
-          >
-            {phrase}
-          </span>
-        );
-      })}
+      {/* Static invisible sizers keep container height locked to tallest phrase with zero layout jump */}
+      {cleanPhrases.map((phrase, idx) => (
+        <span
+          key={`sizer-${idx}-${phrase}`}
+          aria-hidden="true"
+          style={/[\u0E00-\u0E7F]/.test(phrase) ? { letterSpacing: "normal" } : undefined}
+          className="invisible pointer-events-none col-start-1 row-start-1 select-none"
+        >
+          {phrase}
+        </span>
+      ))}
+
+      {/* Single visible active phrase fades out before swapping so phrases never overlap */}
+      <span
+        style={activeContainsThai ? { letterSpacing: "normal" } : undefined}
+        className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${
+          fadingOut ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
+        }`}
+      >
+        {activePhrase}
+      </span>
     </span>
   );
 }
