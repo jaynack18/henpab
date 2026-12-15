@@ -39,16 +39,17 @@ body {
 
 .invite-typography-scope {
   font-family: var(--font-invite-thai), var(--font-sans), system-ui, sans-serif;
-  letter-spacing: 0.035em;
+  letter-spacing: 0;
+  font-feature-settings: "kern" 1, "mark" 1, "mkmk" 1;
 }
 
 .font-invite-script {
-  font-family: var(--font-invite-script), var(--font-invite-thai), Georgia, cursive;
+  font-family: var(--font-invite-script), var(--font-invite-thai-serif), Georgia, cursive;
   letter-spacing: 0;
 }
 
 .font-invite-serif {
-  font-family: var(--font-invite-serif), var(--font-invite-thai), Georgia, serif;
+  font-family: var(--font-invite-serif), var(--font-invite-thai-serif), Georgia, serif;
 }
 
 .font-invite-mono {
@@ -57,12 +58,13 @@ body {
 }
 
 .font-invite-banner {
-  font-family: var(--font-invite-banner), var(--font-invite-thai), system-ui, sans-serif;
+  font-family: var(--font-invite-thai), var(--font-sans), system-ui, sans-serif;
 }
 
 .font-invite-thai {
-  font-family: var(--font-invite-thai), var(--font-sans), system-ui, sans-serif;
-  letter-spacing: 0.05em;
+  font-family: var(--font-invite-thai-serif), var(--font-invite-thai), Georgia, serif;
+  letter-spacing: 0;
+  font-feature-settings: "kern" 1, "mark" 1, "mkmk" 1;
 }
 
 /* Hide scrollbars cleanly for horizontal set tabs */

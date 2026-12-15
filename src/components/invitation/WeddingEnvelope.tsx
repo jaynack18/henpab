@@ -84,7 +84,7 @@ export function WeddingEnvelopeOverlay({
         </p>
 
         {guestTo && (
-          <div className="mt-3 inline-block rounded-full border border-[#e6d5b8]/35 bg-[#f7efe0]/10 px-5 py-1.5 text-sm tracking-wide backdrop-blur-md">
+          <div className="mt-3 inline-block rounded-full border border-[#e6d5b8]/35 bg-[#f7efe0]/10 px-5 py-1.5 text-sm tracking-normal backdrop-blur-md">
             เรียนเชิญ <span className="font-semibold">{guestTo}</span>
           </div>
         )}
@@ -93,7 +93,11 @@ export function WeddingEnvelopeOverlay({
           {title}
         </h1>
         {subtitle && (
-          <p className="font-invite-serif mt-1.5 text-base tracking-wide text-[#e6d5b8]/85 sm:text-lg">
+          <p
+            className={`font-invite-serif mt-1.5 text-base text-[#e6d5b8]/85 sm:text-lg ${
+              /[\u0E00-\u0E7F]/.test(subtitle) ? "tracking-normal" : "tracking-wide"
+            }`}
+          >
             {subtitle}
           </p>
         )}
@@ -136,7 +140,13 @@ export function WeddingEnvelopeOverlay({
                   </div>
                 )}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f160e]/80 via-[#1f160e]/25 to-transparent p-3 text-left text-[#faf1e1]">
-                  <p className="font-invite-serif text-[10px] uppercase tracking-[0.22em] text-[#f0dec0]/85">
+                  <p
+                    className={`font-invite-serif text-[11px] text-[#f0dec0]/85 ${
+                      /[\u0E00-\u0E7F]/.test(dateText)
+                        ? "tracking-normal"
+                        : "uppercase tracking-[0.22em]"
+                    }`}
+                  >
                     {dateText}
                   </p>
                   <p className="font-invite-script text-2xl leading-tight">{title}</p>
@@ -218,7 +228,7 @@ export function WeddingEnvelopeOverlay({
         <button
           type="button"
           onClick={handleOpen}
-          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0]"
+          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-xs font-medium tracking-normal text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0]"
         >
           <MailOpen className="h-4 w-4 text-[#7c2f2c]" />
           <span>{stage === "idle" ? "แตะเพื่อเปิดซองเชิญ" : "กำลังเปิดซอง..."}</span>
@@ -343,7 +353,13 @@ export function ScrollEnvelopeHero({
               <div className="mb-1 flex justify-center">
                 <VintageWaxSeal color={sealColor || accentColor} size="sm" />
               </div>
-              <p className="font-invite-serif text-xs font-medium uppercase tracking-[0.24em] text-[#55422d]">
+              <p
+                className={`font-invite-serif text-xs font-medium text-[#55422d] ${
+                  /[\u0E00-\u0E7F]/.test(dateText)
+                    ? "tracking-normal"
+                    : "uppercase tracking-[0.24em]"
+                }`}
+              >
                 {dateText}
               </p>
             </div>

@@ -1,6 +1,6 @@
 import type React from "react";
 import {
-  Fahkwang,
+  Noto_Serif_Thai,
   Pinyon_Script,
   Quattrocento,
   Roboto_Mono,
@@ -30,16 +30,16 @@ const robotoMono = Roboto_Mono({
 
 const sarabun = Sarabun({
   subsets: ["thai", "latin"],
-  weight: ["300", "400"],
-  variable: "--font-invite-banner",
-  display: "swap",
-});
-
-const fahkwang = Fahkwang({
-  subsets: ["thai", "latin"],
   weight: ["300", "400", "500"],
   style: ["normal", "italic"],
   variable: "--font-invite-thai",
+  display: "swap",
+});
+
+const notoSerifThai = Noto_Serif_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-invite-thai-serif",
   display: "swap",
 });
 
@@ -50,7 +50,7 @@ export default function InviteLayout({
 }) {
   return (
     <div
-      className={`invite-typography-scope ${pinyonScript.variable} ${quattrocento.variable} ${robotoMono.variable} ${sarabun.variable} ${fahkwang.variable}`}
+      className={`invite-typography-scope ${pinyonScript.variable} ${quattrocento.variable} ${robotoMono.variable} ${sarabun.variable} ${notoSerifThai.variable}`}
     >
       {children}
     </div>

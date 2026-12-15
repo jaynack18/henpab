@@ -17,7 +17,6 @@ export function FadeCycleText({
 }: FadeCycleTextProps) {
   const cleanPhrases = phrases.filter((p) => p.trim().length > 0);
   const [index, setIndex] = useState(0);
-  const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
     if (cleanPhrases.length <= 1) return;
@@ -28,33 +27,42 @@ export function FadeCycleText({
       return;
     }
 
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const intervalId = setInterval(() => {
-      setFadingOut(true);
-      timeoutId = setTimeout(() => {
-        setIndex((prev) => (prev + 1) % cleanPhrases.length);
-        setFadingOut(false);
-      }, 450);
+      setIndex((prev) => (prev + 1) % cleanPhrases.length);
     }, intervalMs);
 
     return () => {
       clearInterval(intervalId);
-      if (timeoutId) clearTimeout(timeoutId);
     };
   }, [cleanPhrases.length, intervalMs]);
 
   if (cleanPhrases.length === 0) return null;
 
-  const activeText = cleanPhrases[index % cleanPhrases.length];
+  const activeIdx = index % cleanPhrases.length;
 
   return (
     <span
       style={style}
-      className={`inline-block transition-all duration-700 ease-out ${
-        fadingOut ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
-      } ${className}`}
+      className={`inline-grid w-full place-items-center text-center ${className}`}
     >
-      {activeText}
+      {cleanPhrases.map((phrase, idx) => {
+        const isActive = idx === activeIdx;
+        const containsThai = /[\u0E00-\u0E7F]/.test(phrase);
+        return (
+          <span
+            key={`${idx}-${phrase}`}
+            aria-hidden={!isActive}
+            style={containsThai ? { letterSpacing: "normal" } : undefined}
+            className={`col-start-1 row-start-1 transition-all duration-700 ease-out ${
+              isActive
+                ? "translate-y-0 opacity-100"
+                : "pointer-events-none translate-y-1 select-none opacity-0"
+            }`}
+          >
+            {phrase}
+          </span>
+        );
+      })}
     </span>
   );
 }

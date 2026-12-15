@@ -469,14 +469,14 @@ export function InvitationCardView({
           <ScrollReveal variant="up">
             <VintageDivider color={palette.highlight} className="mb-4" />
             <p
-              className="text-xs font-medium uppercase tracking-[0.34em] sm:text-sm"
+              className="text-xs font-medium tracking-normal sm:text-sm"
               style={{ color: palette.highlight }}
             >
               {EVENT_LABELS[invitation.event_type].th}
             </p>
 
             {guestTo && (
-              <p className="mt-4 text-sm tracking-wider text-[var(--muted)] sm:text-base">
+              <p className="mt-4 text-sm tracking-normal text-[var(--muted)] sm:text-base">
                 ด้วยความยินดีขอเรียนเชิญ{" "}
                 <span className="font-semibold text-[var(--text)]">{guestTo}</span>
               </p>
@@ -487,7 +487,13 @@ export function InvitationCardView({
             </h1>
 
             {invitation.subtitle && (
-              <p className="mx-auto mt-4 max-w-2xl font-invite-serif text-lg tracking-wide text-[var(--muted)] sm:text-2xl">
+              <p
+                className={`mx-auto mt-4 max-w-2xl font-invite-serif text-lg text-[var(--muted)] sm:text-2xl ${
+                  /[\u0E00-\u0E7F]/.test(invitation.subtitle)
+                    ? "tracking-normal"
+                    : "tracking-wide"
+                }`}
+              >
                 {invitation.subtitle}
               </p>
             )}
@@ -511,11 +517,11 @@ export function InvitationCardView({
           {/* Date, Time & Save the Date */}
           <ScrollReveal variant="up" delay={120}>
             <div className="mt-10 space-y-2.5">
-              <p className="font-invite-serif text-3xl font-normal sm:text-5xl">
+              <p className="font-invite-serif text-3xl font-normal tracking-normal sm:text-5xl">
                 {formattedThaiDate}
               </p>
               {formattedTime && (
-                <p className="text-sm uppercase tracking-[0.24em] text-[var(--muted)] sm:text-base">
+                <p className="text-sm tracking-normal text-[var(--muted)] sm:text-base">
                   {formattedTime}
                 </p>
               )}
@@ -539,7 +545,7 @@ export function InvitationCardView({
                     <p className="font-invite-serif text-3xl font-normal sm:text-5xl">
                       {String(item.val).padStart(2, "0")}
                     </p>
-                    <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                    <p className="mt-1 text-[11px] tracking-normal text-[var(--muted)]">
                       {item.label}
                     </p>
                   </div>
@@ -748,7 +754,7 @@ export function InvitationCardView({
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 bg-[var(--text)] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90 sm:text-sm"
+                    className="mt-6 inline-flex items-center gap-2 bg-[var(--text)] px-7 py-3.5 text-xs font-medium tracking-normal text-[var(--bg)] transition hover:opacity-90 sm:text-sm"
                   >
                     <MapPin className="h-4 w-4" />
                     <span>เปิดแผนที่ Google Maps</span>
@@ -792,7 +798,7 @@ export function InvitationCardView({
               <div className="mt-4 text-center">
                 <Link
                   href={`/g/${encodeURIComponent(invitation.linked_gallery_slug)}`}
-                  className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--invite-accent)] sm:text-sm"
+                  className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-7 py-3.5 text-xs font-medium tracking-normal transition hover:border-[var(--invite-accent)] sm:text-sm"
                 >
                   <Images className="h-4 w-4" style={{ color: palette.highlight }} />
                   <span>เปิดชมแกลเลอรีภาพทั้งหมด</span>
@@ -1047,7 +1053,7 @@ export function InvitationCardView({
                 <button
                   type="submit"
                   disabled={submittingRsvp || !guestName.trim()}
-                  className="inline-flex items-center gap-2 bg-[var(--text)] px-8 py-3 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90 disabled:opacity-45"
+                  className="inline-flex items-center gap-2 bg-[var(--text)] px-8 py-3 text-xs font-medium tracking-normal text-[var(--bg)] transition hover:opacity-90 disabled:opacity-45"
                 >
                   {submittingRsvp ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1062,7 +1068,7 @@ export function InvitationCardView({
             {/* Live Guestbook Wall */}
             {invitation.guestbook_enabled && guestbook.length > 0 && (
               <div className="mt-10 border-t border-[var(--border)] pt-8">
-                <h3 className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+                <h3 className="flex items-center justify-center gap-2 text-xs font-medium tracking-normal text-[var(--muted)]">
                   <Heart className="h-3.5 w-3.5" style={{ color: palette.highlight }} />
                   <span>คำอวยพรจากแขก ({guestbook.length})</span>
                 </h3>

@@ -43,6 +43,9 @@ export function PhotoCollageMarquee({
   if (!photos || photos.length === 0) return null;
 
   const displayHighlight = highlightColor || accentColor;
+  const middleQuoteText = subtitle?.trim() ? subtitle : title;
+  const middleQuoteHasThai = /[\u0E00-\u0E7F]/.test(middleQuoteText);
+  const dateHasThai = /[\u0E00-\u0E7F]/.test(dateText);
 
   const indexedPhotos = photos.map((item, index) => ({ item, index }));
   const rowOneSource =
@@ -109,13 +112,21 @@ export function PhotoCollageMarquee({
         className="mx-auto my-6 max-w-4xl px-6 text-center sm:my-8"
       >
         <VintageDivider color={displayHighlight} className="mb-4" />
-        <p className="font-invite-banner text-2xl font-light uppercase tracking-[0.35em] text-[var(--text)] opacity-90 sm:text-4xl sm:tracking-[0.45em] md:text-5xl">
-          {subtitle?.trim() ? subtitle : title}
+        <p
+          className={`font-invite-banner text-2xl font-light text-[var(--text)] opacity-90 sm:text-4xl md:text-5xl ${
+            middleQuoteHasThai
+              ? "tracking-normal"
+              : "uppercase tracking-[0.35em] sm:tracking-[0.45em]"
+          }`}
+        >
+          {middleQuoteText}
         </p>
         {dateText ? (
           <p
             style={{ color: displayHighlight }}
-            className="font-invite-serif mt-2 text-[11px] font-medium uppercase tracking-[0.32em] sm:text-xs"
+            className={`font-invite-serif mt-2 text-xs font-medium sm:text-sm ${
+              dateHasThai ? "tracking-normal" : "uppercase tracking-[0.32em]"
+            }`}
           >
             {dateText}
           </p>
