@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, Lock, Users } from "lucide-react";
+import { ArrowLeft, Download, FileText, Lock, Users } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getAdminSession } from "@/lib/auth";
 import {
@@ -84,6 +84,10 @@ export default async function ClientRsvpDashboardPage({
     ? `/api/invitations/${invitation.id}/rsvps/export?key=${encodeURIComponent(key)}`
     : `/api/invitations/${invitation.id}/rsvps/export`;
 
+  const pdfHref = key
+    ? `/invite/${encodeURIComponent(invitation.slug)}/rsvp/print?key=${encodeURIComponent(key)}&autoprint=1`
+    : `/invite/${encodeURIComponent(invitation.slug)}/rsvp/print?autoprint=1`;
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
@@ -106,7 +110,7 @@ export default async function ClientRsvpDashboardPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="print:hidden flex flex-wrap items-center gap-2.5">
             <ThemeToggle />
             <Link
               href={`/invite/${encodeURIComponent(invitation.slug)}`}
@@ -114,6 +118,15 @@ export default async function ClientRsvpDashboardPage({
             >
               ดูหน้าการ์ดเชิญ
             </Link>
+            <a
+              href={pdfHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium hover:border-[var(--accent)]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>Export PDF</span>
+            </a>
             <a
               href={exportHref}
               className="inline-flex items-center gap-1.5 bg-[var(--text)] px-4 py-2 text-xs font-medium text-[var(--bg)] hover:opacity-90"

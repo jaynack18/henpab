@@ -10,6 +10,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   Images,
   Loader2,
   Music,
@@ -1240,6 +1241,16 @@ export function InvitationForm({
                 )}
                 <span>{copiedKey ? "คัดลอกลิงก์ลูกค้าแล้ว" : "คัดลอกลิงก์ดู RSVP ให้ลูกค้า"}</span>
               </button>
+
+              <a
+                href={`/invite/${encodeURIComponent(initialInvitation.slug)}/rsvp/print?autoprint=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 border border-[var(--border)] px-4 py-2 text-xs font-medium hover:border-[var(--accent)]"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Export PDF</span>
+              </a>
 
               <a
                 href={`/api/invitations/${initialInvitation.id}/rsvps/export`}
