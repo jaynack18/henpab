@@ -2,7 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { MailOpen, Music, RotateCcw } from "lucide-react";
-import { VintageWaxSeal } from "@/components/invitation/VintageOrnament";
+import {
+  VintageWaxSeal,
+  extractCoupleMonogram,
+} from "@/components/invitation/VintageOrnament";
 
 interface WeddingEnvelopeOverlayProps {
   title: string;
@@ -51,7 +54,8 @@ export function WeddingEnvelopeOverlay({
   const envBottom = "#efe4d0";
   const envFlap = "#e5d7be";
   const trimStroke = "#9b7e57";
-  const sealColor = "#7c2f2c";
+  const sealColor = "#a31d1d";
+  const monogram = extractCoupleMonogram(title);
 
   return (
     <div
@@ -218,7 +222,11 @@ export function WeddingEnvelopeOverlay({
                 }`}
               >
                 <div className="animate-float-gentle">
-                  <VintageWaxSeal color={sealColor || accentColor} size="md" />
+                  <VintageWaxSeal
+                    color={sealColor}
+                    size="md"
+                    monogram={monogram}
+                  />
                 </div>
               </div>
             </div>
@@ -230,7 +238,7 @@ export function WeddingEnvelopeOverlay({
           onClick={handleOpen}
           className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-sm font-medium tracking-normal text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0] sm:text-base"
         >
-          <MailOpen className="h-4 w-4 text-[#7c2f2c]" />
+          <MailOpen className="h-4 w-4 text-[#a31d1d]" />
           <span>{stage === "idle" ? "แตะเพื่อเปิดซองเชิญ" : "กำลังเปิดซอง..."}</span>
         </button>
 
@@ -295,7 +303,8 @@ export function ScrollEnvelopeHero({
   const pocketSide = "#e5d7be";
   const pocketBottom = "#efe4d0";
   const trimStroke = "#9b7e57";
-  const sealColor = "#7c2f2c";
+  const sealColor = "#a31d1d";
+  const monogram = extractCoupleMonogram(title);
 
   // Photo glides upward out of the vintage envelope pocket as user scrolls
   const slideY = 12 - progress * 34;
@@ -351,7 +360,11 @@ export function ScrollEnvelopeHero({
 
             <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 px-4 text-center">
               <div className="flex justify-center">
-                <VintageWaxSeal color={sealColor || accentColor} size="sm" />
+                <VintageWaxSeal
+                  color={sealColor}
+                  size="sm"
+                  monogram={monogram}
+                />
               </div>
               <p
                 className={`font-invite-serif text-sm font-medium leading-snug text-[#55422d] ${
