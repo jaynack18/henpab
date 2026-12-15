@@ -161,13 +161,13 @@ export default async function RsvpPrintPdfPage({
         <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="border border-stone-200 bg-stone-50/70 p-3.5">
             <p className="text-[11px] text-stone-500">ตอบกลับทั้งหมด</p>
-            <p className="mt-1 text-xl font-semibold text-stone-900">
+            <p className="mt-1 text-xl font-semibold tabular-nums text-stone-900">
               {rsvps.length} <span className="text-xs font-normal text-stone-500">รายการ</span>
             </p>
           </div>
           <div className="border border-emerald-200 bg-emerald-50/50 p-3.5">
             <p className="text-[11px] text-emerald-700">มาร่วมงาน</p>
-            <p className="mt-1 text-xl font-semibold text-emerald-800">
+            <p className="mt-1 text-xl font-semibold tabular-nums text-emerald-800">
               {attendingRows.length}{" "}
               <span className="text-xs font-normal text-emerald-700">
                 ({totalGuestsAttending} ท่าน)
@@ -176,11 +176,11 @@ export default async function RsvpPrintPdfPage({
           </div>
           <div className="border border-amber-200 bg-amber-50/50 p-3.5">
             <p className="text-[11px] text-amber-700">ยังไม่แน่ใจ</p>
-            <p className="mt-1 text-xl font-semibold text-amber-800">{maybeCount}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-amber-800">{maybeCount}</p>
           </div>
           <div className="border border-red-200 bg-red-50/50 p-3.5">
             <p className="text-[11px] text-red-700">ไม่สะดวก</p>
-            <p className="mt-1 text-xl font-semibold text-red-700">{noCount}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-red-700">{noCount}</p>
           </div>
         </section>
 

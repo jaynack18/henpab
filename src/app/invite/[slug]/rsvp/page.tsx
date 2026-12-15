@@ -142,24 +142,28 @@ export default async function ClientRsvpDashboardPage({
         <div className="grid gap-4 sm:grid-cols-4">
           <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--muted)]">ตอบกลับทั้งหมด</p>
-            <p className="font-editorial mt-2 text-3xl">{rsvps.length}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{rsvps.length}</p>
           </div>
           <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--muted)]">มาร่วมงาน (รวมจำนวนคน)</p>
-            <p className="font-editorial mt-2 text-3xl text-emerald-600 dark:text-emerald-400">
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
               {attendingRows.length}{" "}
-              <span className="text-base text-[var(--muted)]">({totalGuestsAttending} ท่าน)</span>
+              <span className="text-base font-normal text-[var(--muted)]">
+                ({totalGuestsAttending} ท่าน)
+              </span>
             </p>
           </div>
           <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--muted)]">ยังไม่แน่ใจ</p>
-            <p className="font-editorial mt-2 text-3xl text-amber-600 dark:text-amber-300">
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-amber-600 dark:text-amber-300">
               {maybeCount}
             </p>
           </div>
           <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-xs text-[var(--muted)]">ไม่สะดวกมาร่วมงาน</p>
-            <p className="font-editorial mt-2 text-3xl text-red-500">{noCount}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-red-500">
+              {noCount}
+            </p>
           </div>
         </div>
 
