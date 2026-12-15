@@ -80,24 +80,24 @@ export function deriveInvitationPalette(
   const lum = relativeLuminance(bg);
   const isDarkBg = lum < 0.24;
 
-  const text = isDarkBg ? "#faf8f5" : "#181614";
+  const text = isDarkBg ? "#f7f1e3" : "#2b2118";
   const muted = isDarkBg
-    ? "rgba(250, 248, 245, 0.76)"
-    : "rgba(24, 22, 20, 0.72)";
+    ? "rgba(247, 241, 227, 0.78)"
+    : "rgba(43, 33, 24, 0.74)";
   const border = isDarkBg
-    ? "rgba(250, 248, 245, 0.22)"
-    : "rgba(24, 22, 20, 0.16)";
+    ? "rgba(247, 241, 227, 0.24)"
+    : "rgba(67, 50, 34, 0.2)";
   const surface = isDarkBg
-    ? mixHex(bg, "#ffffff", 0.1)
-    : mixHex(bg, "#ffffff", 0.55);
+    ? mixHex(bg, "#f5ead6", 0.1)
+    : mixHex(bg, "#faf3e6", 0.58);
   const highlight = isDarkBg
-    ? mixHex(bg, "#ffffff", 0.78)
-    : mixHex(bg, "#181614", 0.62);
+    ? mixHex(bg, "#f7ebd8", 0.78)
+    : mixHex(bg, "#2b2118", 0.64);
   const inputBg = isDarkBg
     ? "rgba(0, 0, 0, 0.24)"
-    : "rgba(255, 255, 255, 0.72)";
-  const optionBg = isDarkBg ? "#1c1a17" : "#ffffff";
-  const optionText = isDarkBg ? "#faf8f5" : "#181614";
+    : "rgba(255, 251, 244, 0.74)";
+  const optionBg = isDarkBg ? "#1e1914" : "#fbf6ec";
+  const optionText = isDarkBg ? "#f7f1e3" : "#2b2118";
 
   return {
     bg,

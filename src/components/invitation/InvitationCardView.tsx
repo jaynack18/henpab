@@ -30,6 +30,10 @@ import {
   ScrollReveal,
 } from "@/components/invitation/ScrollMotion";
 import {
+  VintageCornerFrames,
+  VintageDivider,
+} from "@/components/invitation/VintageOrnament";
+import {
   ScrollEnvelopeHero,
   WeddingEnvelopeOverlay,
 } from "@/components/invitation/WeddingEnvelope";
@@ -401,6 +405,7 @@ export function InvitationCardView({
       }
       className="relative min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
+      <div className="vintage-paper-overlay" aria-hidden="true" />
       {youtubeId ? (
         <iframe
           ref={ytIframeRef}
@@ -458,10 +463,11 @@ export function InvitationCardView({
       </div>
 
       {/* Main Editorial Card Column */}
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-12 sm:px-8 sm:pt-20">
+      <main className="relative z-10 mx-auto max-w-4xl px-4 pb-24 pt-12 sm:px-8 sm:pt-20">
         {/* Hero Cover Section with Bold Typography + Scroll-Triggered Envelope Photo Reveal */}
         <section className="text-center">
           <ScrollReveal variant="up">
+            <VintageDivider color={palette.highlight} className="mb-4" />
             <p
               className="text-xs font-medium uppercase tracking-[0.34em] sm:text-sm"
               style={{ color: palette.highlight }}
@@ -528,7 +534,7 @@ export function InvitationCardView({
                 ].map((item) => (
                   <div
                     key={item.label}
-                    className="border border-[var(--border)] bg-[var(--surface)] py-4 shadow-sm"
+                    className="vintage-card border border-[var(--border)] bg-[var(--surface)] py-4 shadow-sm"
                   >
                     <p className="font-invite-serif text-3xl font-normal sm:text-5xl">
                       {String(item.val).padStart(2, "0")}
@@ -562,6 +568,7 @@ export function InvitationCardView({
                 <span>บันทึกไฟล์ปฏิทิน (.ics)</span>
               </button>
             </div>
+            <VintageDivider color={palette.highlight} className="mt-8" />
           </ScrollReveal>
         </section>
 
@@ -584,15 +591,19 @@ export function InvitationCardView({
         {(invitation.hosts_text || invitation.greeting_text) && (
           <ScrollReveal variant="up">
             <section
-              className={`border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-12 ${
+              className={`vintage-card border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-14 ${
                 isRomantic ? "rounded-3xl" : ""
               }`}
             >
+              <VintageCornerFrames color={palette.highlight} />
               <Sparkles className="mx-auto h-5 w-5" style={{ color: palette.highlight }} />
               {invitation.hosts_text && (
                 <p className="font-invite-serif mt-5 whitespace-pre-line text-xl font-normal leading-relaxed sm:text-3xl">
                   {invitation.hosts_text}
                 </p>
+              )}
+              {invitation.hosts_text && invitation.greeting_text && (
+                <VintageDivider color={palette.highlight} className="my-5" />
               )}
               {invitation.greeting_text && (
                 <p className="font-invite-mono mx-auto mt-5 max-w-2xl whitespace-pre-line text-sm font-light leading-loose text-[var(--muted)] sm:text-base">
@@ -620,25 +631,28 @@ export function InvitationCardView({
               </div>
             </ScrollReveal>
 
-            <div className="mt-8 divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
-              {invitation.schedule_items.map((item, idx) => (
-                <ScrollReveal key={idx} variant={idx % 2 === 0 ? "left" : "right"} delay={idx * 70}>
-                  <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
-                    <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
-                      <Clock className="h-4 w-4" style={{ color: palette.highlight }} />
-                      <span className="font-invite-serif text-2xl font-normal sm:text-4xl">
-                        {item.time}
-                      </span>
+            <div className="vintage-card mt-8 border border-[var(--border)] bg-[var(--surface)]">
+              <VintageCornerFrames color={palette.highlight} />
+              <div className="divide-y divide-[var(--border)]">
+                {invitation.schedule_items.map((item, idx) => (
+                  <ScrollReveal key={idx} variant={idx % 2 === 0 ? "left" : "right"} delay={idx * 70}>
+                    <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
+                      <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
+                        <Clock className="h-4 w-4" style={{ color: palette.highlight }} />
+                        <span className="font-invite-serif text-2xl font-normal sm:text-4xl">
+                          {item.time}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-base font-medium sm:text-xl">{item.title}</p>
+                        {item.detail && (
+                          <p className="mt-1 text-sm text-[var(--muted)]">{item.detail}</p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-base font-medium sm:text-xl">{item.title}</p>
-                      {item.detail && (
-                        <p className="mt-1 text-sm text-[var(--muted)]">{item.detail}</p>
-                      )}
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
+                  </ScrollReveal>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -646,7 +660,8 @@ export function InvitationCardView({
         {/* Dress Code */}
         {(invitation.dress_code_colors.length > 0 || invitation.dress_code_note) && (
           <ScrollReveal variant="zoom">
-            <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
+            <section className="vintage-card mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-12">
+              <VintageCornerFrames color={palette.highlight} />
               <p
                 className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                 style={{ color: palette.highlight }}
@@ -696,7 +711,8 @@ export function InvitationCardView({
             </ScrollReveal>
 
             <ScrollReveal variant="up" delay={100}>
-              <div className="mt-7 border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-8">
+              <div className="vintage-card mt-7 border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-10">
+                <VintageCornerFrames color={palette.highlight} />
                 {invitation.venue_name && (
                   <p className="font-invite-serif text-2xl font-normal sm:text-3xl">
                     {invitation.venue_name}
@@ -789,7 +805,8 @@ export function InvitationCardView({
         {/* e-Gift / QR Code Section */}
         {invitation.gift_enabled && (
           <ScrollReveal variant="up">
-            <section className="mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-10">
+            <section className="vintage-card mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-12">
+              <VintageCornerFrames color={palette.highlight} />
               <Gift className="mx-auto h-6 w-6" style={{ color: palette.highlight }} />
               <h2 className="font-invite-thai mt-3 text-4xl font-light sm:text-5xl">
                 {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
@@ -866,7 +883,8 @@ export function InvitationCardView({
         {/* RSVP & Guestbook Form */}
         {(invitation.rsvp_enabled || invitation.guestbook_enabled) && (
           <ScrollReveal variant="up">
-            <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-12">
+            <section className="vintage-card border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-12">
+              <VintageCornerFrames color={palette.highlight} />
               <div className="text-center">
                 <p
                   className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"

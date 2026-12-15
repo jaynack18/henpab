@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Heart, MailOpen, Music, RotateCcw } from "lucide-react";
+import { MailOpen, Music, RotateCcw } from "lucide-react";
+import { VintageWaxSeal } from "@/components/invitation/VintageOrnament";
 
 interface WeddingEnvelopeOverlayProps {
   title: string;
@@ -30,7 +31,6 @@ export function WeddingEnvelopeOverlay({
   guestTo,
   hasMusic,
   accentColor,
-  template,
   onStartMusic,
   onOpened,
 }: WeddingEnvelopeOverlayProps) {
@@ -40,49 +40,51 @@ export function WeddingEnvelopeOverlay({
     if (stage !== "idle") return;
     onStartMusic();
     setStage("opening");
-    window.setTimeout(() => setStage("fading"), 1050);
-    window.setTimeout(() => onOpened(), 1450);
+    window.setTimeout(() => setStage("fading"), 1150);
+    window.setTimeout(() => onOpened(), 1550);
   };
 
-  const isDark = template === "dark";
-  const envBg = isDark ? "#1a1917" : template === "romantic" ? "#f6efe7" : "#f4f1ea";
-  const envPocketFront = isDark ? "#23211e" : template === "romantic" ? "#ede2d5" : "#eae4d8";
-  const envFlapColor = isDark ? "#2a2723" : template === "romantic" ? "#e5d7c6" : "#e3dccd";
+  // Vintage antique parchment stationery tones
+  const envBack = "#d5c2a5";
+  const envLeft = "#e7dac4";
+  const envRight = "#dfd0b6";
+  const envBottom = "#efe4d0";
+  const envFlap = "#e5d7be";
+  const trimStroke = "#9b7e57";
+  const sealColor = "#7c2f2c";
 
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-4 py-8 transition-opacity duration-500 ${
         stage === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
-      style={{
-        backgroundColor: isDark ? "#0a0a09" : "#181614",
-      }}
+      style={{ backgroundColor: "#1b140e" }}
     >
-      {/* Soft blurred backdrop */}
+      {/* Warm vintage sepia blurred backdrop */}
       {coverUrl && (
         <img
           src={coverUrl}
           alt={title}
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-xl"
+          className="vintage-photo-tone pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-25 blur-xl"
         />
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/70" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(45,32,20,0.45)_0%,rgba(16,11,7,0.92)_100%)]" />
 
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center text-white">
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center text-[#f7efe0]">
         {logoUrl && (
           <img
             src={logoUrl}
             alt={studioName}
-            className="mb-4 h-7 w-auto object-contain opacity-85"
+            className="mb-3 h-7 w-auto object-contain opacity-85"
           />
         )}
 
-        <p className="text-[11px] uppercase tracking-[0.34em] text-white/75">
+        <p className="font-invite-serif text-xs uppercase tracking-[0.34em] text-[#e6d5b8]/85">
           {eventLabel}
         </p>
 
         {guestTo && (
-          <div className="mt-3 inline-block rounded-full border border-white/30 bg-white/10 px-5 py-1.5 text-sm tracking-wide backdrop-blur-md">
+          <div className="mt-3 inline-block rounded-full border border-[#e6d5b8]/35 bg-[#f7efe0]/10 px-5 py-1.5 text-sm tracking-wide backdrop-blur-md">
             เรียนเชิญ <span className="font-semibold">{guestTo}</span>
           </div>
         )}
@@ -91,12 +93,12 @@ export function WeddingEnvelopeOverlay({
           {title}
         </h1>
         {subtitle && (
-          <p className="font-invite-serif mt-1.5 text-base tracking-wide text-white/80 sm:text-lg">
+          <p className="font-invite-serif mt-1.5 text-base tracking-wide text-[#e6d5b8]/85 sm:text-lg">
             {subtitle}
           </p>
         )}
 
-        {/* 3D Interactive Wedding Envelope + Sliding Photo Card */}
+        {/* Fixed-Aspect 3D Vintage Wedding Envelope + Hidden Sliding Photo Card */}
         <div
           role="button"
           tabIndex={0}
@@ -107,86 +109,107 @@ export function WeddingEnvelopeOverlay({
               handleOpen();
             }
           }}
-          className="envelope-perspective group relative mt-8 w-full max-w-[330px] cursor-pointer pt-14 sm:max-w-[360px]"
+          className="envelope-perspective group relative mt-8 w-full max-w-[340px] cursor-pointer pt-20 sm:max-w-[380px] sm:pt-24"
         >
           <div
-            className="relative h-[225px] w-full rounded-b-lg shadow-[0_25px_60px_rgba(0,0,0,0.65)] sm:h-[245px]"
-            style={{ backgroundColor: envBg }}
+            className="relative aspect-[360/230] w-full rounded-b-md border border-[#b4966e]/50 shadow-[0_28px_65px_rgba(0,0,0,0.68)]"
+            style={{ backgroundColor: envBack }}
           >
-            {/* Photo Card sliding upward out of the envelope */}
+            {/* Vintage Framed Photo Card: tucked completely inside when idle, glides out after flap opens */}
             <div
-              className={`absolute inset-x-4 bottom-3 z-10 overflow-hidden rounded-sm border border-white/60 bg-white shadow-2xl transition-all duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`absolute inset-x-5 top-5 bottom-4 z-10 border border-[#bfa582] bg-[#fbf5e9] p-2 shadow-2xl transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 stage !== "idle"
-                  ? "-translate-y-24 scale-[1.04] shadow-[0_30px_50px_rgba(0,0,0,0.45)] sm:-translate-y-28"
-                  : "-translate-y-2 group-hover:-translate-y-5"
+                  ? "-translate-y-[58%] scale-[1.03] delay-200 shadow-[0_28px_50px_rgba(0,0,0,0.45)]"
+                  : "translate-y-0"
               }`}
-              style={{ height: "235px" }}
             >
-              {coverUrl ? (
-                <img
-                  src={coverUrl}
-                  alt={title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-[#faf6ef] p-4 text-[#181816]">
-                  <Heart className="h-6 w-6" style={{ color: accentColor }} />
-                  <p className="font-invite-script mt-2 text-3xl">{title}</p>
+              <div className="relative h-full w-full overflow-hidden border border-[#9b7e57]/40 bg-[#f3ead9]">
+                {coverUrl ? (
+                  <img
+                    src={coverUrl}
+                    alt={title}
+                    className="vintage-photo-tone h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center p-4 text-[#2b2118]">
+                    <p className="font-invite-script text-4xl">{title}</p>
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1f160e]/80 via-[#1f160e]/25 to-transparent p-3 text-left text-[#faf1e1]">
+                  <p className="font-invite-serif text-[10px] uppercase tracking-[0.22em] text-[#f0dec0]/85">
+                    {dateText}
+                  </p>
+                  <p className="font-invite-script text-2xl leading-tight">{title}</p>
                 </div>
-              )}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent p-3 text-left text-white">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-white/80">
-                  {dateText}
-                </p>
-                <p className="font-invite-script text-2xl leading-tight">{title}</p>
               </div>
             </div>
 
-            {/* Envelope Front Pocket (covers lower part of sliding card) */}
+            {/* 100% Opaque Front Envelope Pocket (matched to 360x230 ratio) */}
             <svg
-              viewBox="0 0 360 220"
+              viewBox="0 0 360 230"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-b-lg"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-b-md"
             >
-              <polygon points="0,0 180,122 0,220" fill={envPocketFront} opacity="0.96" />
-              <polygon points="360,0 180,122 360,220" fill={envPocketFront} opacity="0.92" />
-              <polygon points="0,220 180,104 360,220" fill={envBg} />
+              <polygon points="0,0 182,120 0,230" fill={envLeft} />
+              <polygon points="360,0 178,120 360,230" fill={envRight} />
+              <polygon points="0,230 180,104 360,230" fill={envBottom} />
+              {/* Fold seam highlights */}
               <polyline
-                points="0,220 180,104 360,220"
+                points="0,230 180,104 360,230"
                 fill="none"
-                stroke={accentColor}
-                strokeOpacity="0.35"
-                strokeWidth="1.5"
+                stroke={trimStroke}
+                strokeOpacity="0.38"
+                strokeWidth="1.2"
+              />
+              <polyline
+                points="10,224 180,111 350,224"
+                fill="none"
+                stroke={trimStroke}
+                strokeOpacity="0.22"
+                strokeWidth="0.9"
+                strokeDasharray="3 3"
               />
             </svg>
 
-            {/* 3D Top Flap */}
+            {/* 3D Top Triangular Flap (y=136 overlaps y=120 pocket seam cleanly with zero gap) */}
             <div
-              className="envelope-flap pointer-events-none absolute inset-x-0 top-0 h-[132px]"
+              className="envelope-flap pointer-events-none absolute inset-x-0 top-0 h-[60%]"
               style={{
                 zIndex: stage !== "idle" ? 5 : 30,
                 transform: stage !== "idle" ? "rotateX(-175deg)" : "rotateX(0deg)",
               }}
             >
-              <svg viewBox="0 0 360 132" preserveAspectRatio="none" className="h-full w-full drop-shadow-md">
-                <polygon points="0,0 360,0 180,126" fill={envFlapColor} />
+              <svg
+                viewBox="0 0 360 138"
+                preserveAspectRatio="none"
+                className="h-full w-full drop-shadow-[0_6px_12px_rgba(40,26,14,0.28)]"
+              >
+                <polygon points="0,0 360,0 180,136" fill={envFlap} />
                 <polyline
-                  points="0,0 180,126 360,0"
+                  points="0,0 180,136 360,0"
                   fill="none"
-                  stroke={accentColor}
-                  strokeOpacity="0.4"
-                  strokeWidth="1.5"
+                  stroke={trimStroke}
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                />
+                <polyline
+                  points="18,8 180,121 342,8"
+                  fill="none"
+                  stroke={trimStroke}
+                  strokeOpacity="0.28"
+                  strokeWidth="0.9"
                 />
               </svg>
 
-              {/* Wax Seal */}
+              {/* Centering wrapper (static translate) + floating animation separated inside */}
               <div
-                className={`animate-float-gentle absolute left-1/2 top-[84px] flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white/40 text-white shadow-xl transition-opacity duration-300 ${
+                className={`pointer-events-none absolute left-1/2 top-[92%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 ${
                   stage !== "idle" ? "opacity-0" : "opacity-100"
                 }`}
-                style={{ backgroundColor: accentColor }}
               >
-                <Heart className="h-4 w-4 fill-current" />
+                <div className="animate-float-gentle">
+                  <VintageWaxSeal color={sealColor || accentColor} size="md" />
+                </div>
               </div>
             </div>
           </div>
@@ -195,14 +218,14 @@ export function WeddingEnvelopeOverlay({
         <button
           type="button"
           onClick={handleOpen}
-          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-white/50 bg-white px-8 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-black shadow-2xl transition hover:scale-[1.04]"
+          className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#e6d5b8]/65 bg-[#faf3e6] px-8 py-3.5 text-xs font-medium uppercase tracking-[0.22em] text-[#2b2118] shadow-2xl transition hover:scale-[1.03] hover:bg-[#fffaf0]"
         >
-          <MailOpen className="h-4 w-4" />
+          <MailOpen className="h-4 w-4 text-[#7c2f2c]" />
           <span>{stage === "idle" ? "แตะเพื่อเปิดซองเชิญ" : "กำลังเปิดซอง..."}</span>
         </button>
 
         {hasMusic && (
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/70">
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#e6d5b8]/80">
             <Music className="h-3.5 w-3.5" />
             <span>มีเพลงบรรเลงประกอบการ์ด</span>
           </p>
@@ -226,7 +249,6 @@ export function ScrollEnvelopeHero({
   title,
   dateText,
   accentColor,
-  template,
   onReplayEnvelope,
 }: ScrollEnvelopeHeroProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -241,7 +263,6 @@ export function ScrollEnvelopeHero({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      // Progress grows from 0 -> 1 as the envelope travels from lower viewport upward
       const raw = (vh * 0.85 - rect.top) / (vh * 0.7);
       setProgress(Math.max(0, Math.min(1, raw)));
     };
@@ -260,72 +281,69 @@ export function ScrollEnvelopeHero({
     };
   }, []);
 
-  const isRomantic = template === "romantic";
-  const isDark = template === "dark";
-  const pocketBg = isDark ? "#1a1917" : template === "romantic" ? "#efe4d6" : "#ece6da";
-  const pocketSide = isDark ? "#23211e" : template === "romantic" ? "#e5d7c6" : "#e2dacb";
+  const pocketBack = "#d5c2a5";
+  const pocketSide = "#e5d7be";
+  const pocketBottom = "#efe4d0";
+  const trimStroke = "#9b7e57";
+  const sealColor = "#7c2f2c";
 
-  // Photo glides upward out of the envelope pocket as user scrolls
+  // Photo glides upward out of the vintage envelope pocket as user scrolls
   const slideY = 18 - progress * 68;
   const cardScale = 0.96 + progress * 0.05;
 
   return (
     <div ref={containerRef} className="mx-auto mt-14 max-w-md pt-10 sm:max-w-lg sm:pt-14">
       <div className="relative px-4 pt-12 pb-6">
-        {/* Back of Envelope */}
+        {/* Back of Vintage Envelope */}
         <div
-          className="relative mx-auto rounded-b-xl border border-[var(--border)] shadow-2xl"
-          style={{ backgroundColor: pocketBg }}
+          className="relative mx-auto rounded-b-lg border border-[#b4966e]/55 shadow-2xl"
+          style={{ backgroundColor: pocketBack }}
         >
-          {/* Sliding Cover Photo Emerging from Envelope */}
+          {/* Vintage Matte Framed Photo Card Emerging from Envelope */}
           <div
-            className="relative z-10 mx-auto w-[86%] transition-transform duration-150 ease-out will-change-transform"
+            className="relative z-10 mx-auto w-[85%] transition-transform duration-150 ease-out will-change-transform"
             style={{
               transform: `translate3d(0, ${slideY}px, 0) scale(${cardScale})`,
             }}
           >
-            <div
-              className={`overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-[0_20px_50px_rgba(0,0,0,0.25)] ${
-                isRomantic ? "rounded-t-[999px] p-2.5" : "p-2"
-              }`}
-            >
-              <div
-                className={`aspect-[3/4] overflow-hidden ${
-                  isRomantic ? "rounded-t-[999px]" : ""
-                }`}
-              >
+            <div className="border border-[#bfa582] bg-[#fbf5e9] p-2.5 shadow-[0_20px_50px_rgba(32,20,10,0.3)] sm:p-3">
+              <div className="aspect-[3/4] overflow-hidden border border-[#9b7e57]/40 bg-[#f3ead9]">
                 <img
                   src={coverUrl}
                   alt={title}
-                  className="h-full w-full object-cover"
+                  className="vintage-photo-tone h-full w-full object-cover"
                 />
               </div>
             </div>
           </div>
 
-          {/* Front Envelope Pocket */}
-          <div className="relative z-20 -mt-28 h-36 w-full overflow-hidden rounded-b-xl sm:-mt-32 sm:h-40">
+          {/* 100% Opaque Vintage Envelope Front Pocket */}
+          <div className="relative z-20 -mt-28 h-36 w-full overflow-hidden rounded-b-lg sm:-mt-32 sm:h-40">
             <svg viewBox="0 0 400 160" preserveAspectRatio="none" className="h-full w-full">
-              <polygon points="0,0 200,98 0,160" fill={pocketSide} />
-              <polygon points="400,0 200,98 400,160" fill={pocketSide} />
-              <polygon points="0,160 200,72 400,160" fill={pocketBg} />
+              <polygon points="0,0 202,102 0,160" fill={pocketSide} />
+              <polygon points="400,0 198,102 400,160" fill="#dfd0b6" />
+              <polygon points="0,160 200,72 400,160" fill={pocketBottom} />
               <polyline
-                points="0,0 200,98 400,0"
+                points="0,0 200,100 400,0"
                 fill="none"
-                stroke={accentColor}
+                stroke={trimStroke}
                 strokeOpacity="0.45"
-                strokeWidth="1.5"
+                strokeWidth="1.2"
+              />
+              <polyline
+                points="0,160 200,72 400,160"
+                fill="none"
+                stroke={trimStroke}
+                strokeOpacity="0.35"
+                strokeWidth="1.2"
               />
             </svg>
 
-            <div className="absolute inset-x-0 bottom-3 flex flex-col items-center text-center">
-              <div
-                className="mb-1.5 flex h-8 w-8 items-center justify-center rounded-full text-white shadow"
-                style={{ backgroundColor: accentColor }}
-              >
-                <Heart className="h-3.5 w-3.5 fill-current" />
+            <div className="absolute inset-x-0 bottom-2.5 flex flex-col items-center text-center">
+              <div className="mb-1 flex justify-center">
+                <VintageWaxSeal color={sealColor || accentColor} size="sm" />
               </div>
-              <p className="font-invite-serif text-xs font-medium uppercase tracking-[0.24em] text-[var(--muted)]">
+              <p className="font-invite-serif text-xs font-medium uppercase tracking-[0.24em] text-[#55422d]">
                 {dateText}
               </p>
             </div>

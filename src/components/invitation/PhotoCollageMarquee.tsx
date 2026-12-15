@@ -1,6 +1,7 @@
 "use client";
 
 import { FadeCycleText, ScrollReveal } from "@/components/invitation/ScrollMotion";
+import { VintageDivider } from "@/components/invitation/VintageOrnament";
 
 export interface JoinedPhotoItem {
   thumb: string;
@@ -84,16 +85,18 @@ export function PhotoCollageMarquee({
               type="button"
               onClick={() => onPhotoClick(index)}
               aria-label={item.alt}
-              className="group relative h-52 w-40 shrink-0 overflow-hidden border-r border-[var(--border)] focus:outline-none sm:h-72 sm:w-56 md:h-80 md:w-64"
+              className="group relative h-52 w-40 shrink-0 overflow-hidden border-r border-[var(--border)] bg-[var(--surface)] p-1.5 focus:outline-none sm:h-72 sm:w-56 sm:p-2 md:h-80 md:w-64"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.thumb}
-                alt={item.alt}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <div className="relative h-full w-full overflow-hidden border border-[var(--border)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.thumb}
+                  alt={item.alt}
+                  loading="lazy"
+                  className="vintage-photo-tone h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              </div>
             </button>
           ))}
         </div>
@@ -105,6 +108,7 @@ export function PhotoCollageMarquee({
         delay={120}
         className="mx-auto my-6 max-w-4xl px-6 text-center sm:my-8"
       >
+        <VintageDivider color={displayHighlight} className="mb-4" />
         <p className="font-invite-banner text-2xl font-light uppercase tracking-[0.35em] text-[var(--text)] opacity-90 sm:text-4xl sm:tracking-[0.45em] md:text-5xl">
           {subtitle?.trim() ? subtitle : title}
         </p>
@@ -116,6 +120,7 @@ export function PhotoCollageMarquee({
             {dateText}
           </p>
         ) : null}
+        <VintageDivider color={displayHighlight} className="mt-4" />
       </ScrollReveal>
 
       {/* Joined Photo Strip Row 2 (shown when enough photos exist) */}
@@ -128,16 +133,18 @@ export function PhotoCollageMarquee({
                 type="button"
                 onClick={() => onPhotoClick(index)}
                 aria-label={item.alt}
-                className="group relative h-48 w-56 shrink-0 overflow-hidden border-r border-[var(--border)] focus:outline-none sm:h-64 sm:w-72 md:h-72 md:w-80"
+                className="group relative h-48 w-56 shrink-0 overflow-hidden border-r border-[var(--border)] bg-[var(--surface)] p-1.5 focus:outline-none sm:h-64 sm:w-72 sm:p-2 md:h-72 md:w-80"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.thumb}
-                  alt={item.alt}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative h-full w-full overflow-hidden border border-[var(--border)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.thumb}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="vintage-photo-tone h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                </div>
               </button>
             ))}
           </div>
