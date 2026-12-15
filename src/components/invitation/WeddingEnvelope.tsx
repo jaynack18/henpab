@@ -2,10 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { MailOpen, Music, RotateCcw } from "lucide-react";
-import {
-  VintageWaxSeal,
-  extractCoupleMonogram,
-} from "@/components/invitation/VintageOrnament";
+import { VintageWaxSeal } from "@/components/invitation/VintageOrnament";
 
 interface WeddingEnvelopeOverlayProps {
   title: string;
@@ -54,8 +51,6 @@ export function WeddingEnvelopeOverlay({
   const envBottom = "#efe4d0";
   const envFlap = "#e5d7be";
   const trimStroke = "#9b7e57";
-  const sealColor = "#a31d1d";
-  const monogram = extractCoupleMonogram(title);
 
   return (
     <div
@@ -215,19 +210,13 @@ export function WeddingEnvelopeOverlay({
                 />
               </svg>
 
-              {/* Centering wrapper (static translate) + floating animation separated inside */}
+              {/* Static centered rose wax seal (no animation, no text) */}
               <div
                 className={`pointer-events-none absolute left-1/2 top-[92%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 ${
                   stage !== "idle" ? "opacity-0" : "opacity-100"
                 }`}
               >
-                <div className="animate-float-gentle">
-                  <VintageWaxSeal
-                    color={sealColor}
-                    size="md"
-                    monogram={monogram}
-                  />
-                </div>
+                <VintageWaxSeal size="md" />
               </div>
             </div>
           </div>
@@ -303,8 +292,6 @@ export function ScrollEnvelopeHero({
   const pocketSide = "#e5d7be";
   const pocketBottom = "#efe4d0";
   const trimStroke = "#9b7e57";
-  const sealColor = "#a31d1d";
-  const monogram = extractCoupleMonogram(title);
 
   // Photo glides upward out of the vintage envelope pocket as user scrolls
   const slideY = 12 - progress * 34;
@@ -360,11 +347,7 @@ export function ScrollEnvelopeHero({
 
             <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1.5 px-4 text-center">
               <div className="flex justify-center">
-                <VintageWaxSeal
-                  color={sealColor}
-                  size="sm"
-                  monogram={monogram}
-                />
+                <VintageWaxSeal size="sm" />
               </div>
               <p
                 className={`font-invite-serif text-sm font-medium leading-snug text-[#55422d] ${
