@@ -89,7 +89,7 @@ export function WeddingEnvelopeOverlay({
           </div>
         )}
 
-        <h1 className="font-invite-script mt-3 text-5xl font-normal leading-[1.28] sm:text-7xl">
+        <h1 className="font-invite-script mt-5 text-5xl font-normal leading-[1.42] sm:text-7xl">
           {title}
         </h1>
         {subtitle && (

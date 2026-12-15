@@ -113,7 +113,7 @@ export function PhotoCollageMarquee({
       >
         <VintageDivider color={displayHighlight} className="mb-4" />
         <p
-          className={`font-invite-banner text-2xl font-light text-[var(--text)] opacity-90 sm:text-4xl md:text-5xl ${
+          className={`font-invite-banner text-2xl font-light leading-[1.5] text-[var(--text)] opacity-90 sm:text-4xl md:text-5xl ${
             middleQuoteHasThai
               ? "tracking-normal"
               : "uppercase tracking-[0.35em] sm:tracking-[0.45em]"
@@ -124,7 +124,7 @@ export function PhotoCollageMarquee({
         {dateText ? (
           <p
             style={{ color: displayHighlight }}
-            className={`font-invite-serif mt-2 text-base font-medium leading-snug sm:text-lg ${
+            className={`font-invite-serif mt-4 text-base font-medium leading-[1.55] sm:text-lg ${
               dateHasThai ? "tracking-normal" : "uppercase tracking-[0.32em]"
             }`}
           >

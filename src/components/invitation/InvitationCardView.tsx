@@ -482,7 +482,7 @@ export function InvitationCardView({
               </p>
             )}
 
-            <h1 className="font-invite-script mt-4 text-6xl font-normal leading-[1.28] sm:text-8xl md:text-[6.25rem]">
+            <h1 className="font-invite-script mt-5 text-6xl font-normal leading-[1.42] sm:mt-6 sm:text-8xl md:text-[6.25rem]">
               {invitation.title}
             </h1>
 
@@ -517,7 +517,7 @@ export function InvitationCardView({
           {/* Date, Time & Save the Date */}
           <ScrollReveal variant="up" delay={120}>
             <div className="mt-10 space-y-2.5">
-              <p className="font-invite-serif text-3xl font-normal tracking-normal sm:text-5xl">
+              <p className="font-invite-serif text-3xl font-normal leading-[1.55] tracking-normal sm:text-5xl">
                 {formattedThaiDate}
               </p>
               {formattedTime && (
@@ -631,7 +631,7 @@ export function InvitationCardView({
                 >
                   Schedule
                 </p>
-                <h2 className="font-invite-thai mt-1.5 text-4xl font-light leading-snug sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl md:text-6xl">
                   กำหนดการ
                 </h2>
               </div>
@@ -674,7 +674,7 @@ export function InvitationCardView({
               >
                 Dress Code
               </p>
-              <h2 className="font-invite-thai mt-1.5 text-4xl font-light leading-snug sm:text-5xl">
+              <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl">
                 ธีมสีการแต่งกาย
               </h2>
               {invitation.dress_code_note && (
@@ -710,7 +710,7 @@ export function InvitationCardView({
                 >
                   Location
                 </p>
-                <h2 className="font-invite-thai mt-1.5 text-4xl font-light leading-snug sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl md:text-6xl">
                   สถานที่จัดงาน
                 </h2>
               </div>
@@ -720,7 +720,7 @@ export function InvitationCardView({
               <div className="vintage-card mt-7 border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-10">
                 <VintageCornerFrames color={palette.highlight} />
                 {invitation.venue_name && (
-                  <p className="font-invite-serif text-2xl font-normal sm:text-3xl">
+                  <p className="font-invite-serif text-2xl font-normal leading-[1.5] sm:text-3xl">
                     {invitation.venue_name}
                   </p>
                 )}
@@ -776,7 +776,7 @@ export function InvitationCardView({
                 >
                   Moments
                 </p>
-                <h2 className="font-invite-thai mt-1.5 text-4xl font-light leading-snug sm:text-5xl md:text-6xl">
+                <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl md:text-6xl">
                   ภาพความทรงจำ
                 </h2>
               </div>
@@ -814,7 +814,7 @@ export function InvitationCardView({
             <section className="vintage-card mt-16 border border-[var(--border)] bg-[var(--surface)] p-8 text-center sm:p-12">
               <VintageCornerFrames color={palette.highlight} />
               <Gift className="mx-auto h-6 w-6" style={{ color: palette.highlight }} />
-              <h2 className="font-invite-thai mt-3 text-4xl font-light leading-snug sm:text-5xl">
+              <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:text-5xl">
                 {invitation.gift_title || "ร่วมแสดงความยินดีออนไลน์"}
               </h2>
 
@@ -898,7 +898,7 @@ export function InvitationCardView({
                 >
                   RSVP &amp; Wishes
                 </p>
-                <h2 className="font-invite-thai mt-1.5 text-4xl font-light leading-snug sm:text-5xl">
+                <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl">
                   {invitation.rsvp_enabled
                     ? "ตอบรับการร่วมงาน & เขียนคำอวยพร"
                     : "สมุดอวยพรออนไลน์"}
