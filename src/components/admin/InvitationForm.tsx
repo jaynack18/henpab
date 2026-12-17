@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { InvitationPhotoPickerModal } from "@/components/admin/InvitationPhotoPickerModal";
+import { SCHEDULE_ICON_OPTIONS } from "@/components/invitation/ScheduleIcons";
 import { INVITATION_EVENT_PRESETS } from "@/lib/invitation-presets";
 import { extractYouTubeVideoId } from "@/lib/music";
 import type {
@@ -33,6 +34,7 @@ import type {
   InvitationRsvp,
   InvitationScheduleItem,
   InvitationTemplate,
+  ScheduleIconKey,
 } from "@/lib/types";
 
 interface InvitationFormProps {
@@ -666,7 +668,10 @@ export function InvitationForm({
               <button
                 type="button"
                 onClick={() =>
-                  setScheduleItems((prev) => [...prev, { time: "10:00", title: "", detail: "" }])
+                  setScheduleItems((prev) => [
+                    ...prev,
+                    { time: "10:00", title: "", detail: "", icon: "auto" },
+                  ])
                 }
                 className="inline-flex items-center gap-1 border border-[var(--border)] px-3 py-1 text-xs hover:border-[var(--accent)]"
               >
@@ -689,6 +694,25 @@ export function InvitationForm({
                     placeholder="09:09"
                     className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs sm:col-span-2"
                   />
+                  <select
+                    value={item.icon || "auto"}
+                    onChange={(e) => {
+                      const next = [...scheduleItems];
+                      next[idx] = {
+                        ...next[idx],
+                        icon: e.target.value as ScheduleIconKey,
+                      };
+                      setScheduleItems(next);
+                    }}
+                    aria-label="ไอคอนกำหนดการ"
+                    className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs sm:col-span-3"
+                  >
+                    {SCHEDULE_ICON_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     type="text"
                     value={item.title}
@@ -698,7 +722,7 @@ export function InvitationForm({
                       setScheduleItems(next);
                     }}
                     placeholder="ชื่อพิธี / กิจกรรม"
-                    className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs sm:col-span-5"
+                    className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs sm:col-span-4"
                   />
                   <input
                     type="text"
@@ -709,7 +733,7 @@ export function InvitationForm({
                       setScheduleItems(next);
                     }}
                     placeholder="รายละเอียดเพิ่มเติม"
-                    className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs sm:col-span-4"
+                    className="border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs sm:col-span-2"
                   />
                   <button
                     type="button"

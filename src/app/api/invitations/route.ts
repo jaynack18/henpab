@@ -20,6 +20,7 @@ const scheduleItemSchema = z.object({
   time: z.string().min(1).max(60),
   title: z.string().min(1).max(200),
   detail: z.string().max(300).optional(),
+  icon: z.string().max(40).optional(),
 });
 
 const dressCodeColorSchema = z.object({

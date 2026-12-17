@@ -121,10 +121,24 @@ export interface InvitationMediaItem {
   url?: string;
 }
 
+export type ScheduleIconKey =
+  | "auto"
+  | "khan-mak"
+  | "rings"
+  | "bai-sri"
+  | "water"
+  | "dining"
+  | "champagne"
+  | "monk"
+  | "cake"
+  | "camera"
+  | "floral";
+
 export interface InvitationScheduleItem {
   time: string;
   title: string;
   detail?: string;
+  icon?: ScheduleIconKey;
 }
 
 export interface DressCodeColor {

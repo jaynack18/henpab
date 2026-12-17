@@ -27,9 +27,11 @@ export const INVITATION_EVENT_PRESETS: Record<
     greetingTemplate:
       "มีความยินดีขอเรียนเชิญทุกท่านร่วมเป็นเกียรติและร่วมฉลองเนื่องในวันมงคลสมรสของเราทั้งสองคน",
     scheduleTemplate: [
-      { time: "07:09", title: "พิธีสงฆ์และพิธีแห่ขันหมาก", detail: "ณ ห้องจัดเลี้ยงเรือนไทย" },
-      { time: "09:09", title: "พิธีหลั่งน้ำพระพุทธมนต์", detail: "ร่วมรดน้ำสังข์และอวยพรบ่าว-สาว" },
-      { time: "11:30", title: "ร่วมรับประทานอาหารกลางวัน", detail: "โต๊ะจีน / บุฟเฟ่ต์นานาชาติ" },
+      { time: "09.09", title: "แห่ขันหมาก", detail: "", icon: "khan-mak" },
+      { time: "10.09", title: "พิธีสวมแหวนรับไหว้", detail: "", icon: "rings" },
+      { time: "10.30", title: "พิธีบายศรีผูกข้อมือ", detail: "", icon: "bai-sri" },
+      { time: "11.30", title: "ร่วมรับประทานอาหาร", detail: "", icon: "dining" },
+      { time: "13.00", title: "ฉลองมงคลสมรส", detail: "", icon: "champagne" },
     ],
     dressCodeNote: "ขอเชิญร่วมแต่งกายในโทนสีอบอุ่นตามธีมงาน",
     dressCodeColors: [

@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Copy,
   Gift,
   Heart,
@@ -25,6 +24,11 @@ import {
   PhotoCollageMarquee,
   type JoinedPhotoItem,
 } from "@/components/invitation/PhotoCollageMarquee";
+import {
+  ScheduleIllustration,
+  formatScheduleTime,
+  resolveScheduleIcon,
+} from "@/components/invitation/ScheduleIcons";
 import {
   FadeCycleText,
   ScrollReveal,
@@ -620,45 +624,50 @@ export function InvitationCardView({
           </ScrollReveal>
         )}
 
-        {/* Schedule Timeline */}
+        {/* Schedule Timeline — Centered Fine-Line Vintage Illustrated Editorial */}
         {invitation.schedule_items.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-16 py-6 text-center">
             <ScrollReveal variant="up">
-              <div className="text-center">
+              <div>
                 <p
                   className="font-invite-serif text-sm uppercase tracking-[0.3em] sm:text-base"
                   style={{ color: palette.highlight }}
                 >
-                  Schedule
+                  {invitation.event_type === "wedding" ? "Wedding Schedule" : "Schedule"}
                 </p>
                 <h2 className="font-invite-thai mt-5 text-4xl font-light leading-[1.55] sm:mt-6 sm:text-5xl md:text-6xl">
                   กำหนดการ
                 </h2>
+                <p className="mt-2 text-lg font-normal leading-[1.55] tracking-normal text-[var(--text)] opacity-85 sm:text-2xl">
+                  {formattedThaiDate}
+                </p>
               </div>
             </ScrollReveal>
 
-            <div className="vintage-card mt-8 border border-[var(--border)] bg-[var(--surface)]">
-              <VintageCornerFrames color={palette.highlight} />
-              <div className="divide-y divide-[var(--border)]">
-                {invitation.schedule_items.map((item, idx) => (
-                  <ScrollReveal key={idx} variant={idx % 2 === 0 ? "left" : "right"} delay={idx * 70}>
-                    <div className="flex flex-col gap-2 px-6 py-6 sm:flex-row sm:items-center sm:gap-10 sm:px-8">
-                      <div className="flex shrink-0 items-center gap-2.5 sm:w-40">
-                        <Clock className="h-4 w-4" style={{ color: palette.highlight }} />
-                        <span className="font-invite-serif text-2xl font-normal sm:text-4xl">
-                          {item.time}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-lg font-medium sm:text-2xl">{item.title}</p>
-                        {item.detail && (
-                          <p className="mt-1 text-base text-[var(--muted)]">{item.detail}</p>
-                        )}
-                      </div>
+            <div className="mx-auto mt-10 max-w-md space-y-11 sm:mt-12 sm:space-y-14">
+              {invitation.schedule_items.map((item, idx) => (
+                <ScrollReveal key={idx} variant="fade" delay={idx * 90}>
+                  <div className="flex flex-col items-center px-4 text-center">
+                    <div className="text-[var(--text)] opacity-85">
+                      <ScheduleIllustration
+                        icon={resolveScheduleIcon(item)}
+                        className="h-16 w-16 sm:h-[76px] sm:w-[76px]"
+                      />
                     </div>
-                  </ScrollReveal>
-                ))}
-              </div>
+                    <p className="mt-3.5 text-lg font-normal tracking-normal text-[var(--text)] sm:text-xl">
+                      {formatScheduleTime(item.time)}
+                    </p>
+                    <p className="font-invite-thai mt-1 text-xl font-normal leading-snug tracking-normal text-[var(--text)] sm:text-2xl">
+                      {item.title}
+                    </p>
+                    {item.detail && (
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                        {item.detail}
+                      </p>
+                    )}
+                  </div>
+                </ScrollReveal>
+              ))}
             </div>
           </section>
         )}
