@@ -7,7 +7,11 @@ import { ContactSection } from "@/components/portfolio/ContactSection";
 import { HeroSlideshow, type HeroSlideVisual } from "@/components/portfolio/HeroSlideshow";
 import { PackagesSection } from "@/components/portfolio/PackagesSection";
 import { useLocale } from "@/components/providers/LocaleProvider";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import {
+  ScrollParallax,
+  ScrollProgressBar,
+  ScrollReveal,
+} from "@/components/ui/ScrollReveal";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getPublicHeroSlideUrl, parseHeroSlides } from "@/lib/hero-slides";
 import {
@@ -108,6 +112,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
+      <ScrollProgressBar />
       {/* Editorial Top Nav */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-10 sm:py-5">
@@ -207,41 +212,45 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
       <section className="mx-auto max-w-7xl px-6 pb-16 pt-14 sm:px-10 sm:pb-24 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <ScrollReveal variant="up" className="lg:col-span-7">
-            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--accent)]">
-              {t.home.eyebrow}
-            </p>
-            <h1 className="font-editorial mt-4 whitespace-pre-line text-4xl font-light leading-[1.12] tracking-tight sm:text-6xl">
-              {t.home.headline}
-            </h1>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-              {tagline || t.home.subheadline}
-            </p>
+            <ScrollParallax speed={12}>
+              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--accent)]">
+                {t.home.eyebrow}
+              </p>
+              <h1 className="font-editorial mt-4 whitespace-pre-line text-4xl font-light leading-[1.12] tracking-tight sm:text-6xl">
+                {t.home.headline}
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                {tagline || t.home.subheadline}
+              </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#portfolio"
-                className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90"
-              >
-                <span>{t.home.viewPortfolio}</span>
-                <ArrowDown className="h-3.5 w-3.5" />
-              </a>
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--accent)]"
-              >
-                <span>{t.home.openAdmin}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href="#portfolio"
+                  className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-[var(--bg)] transition hover:opacity-90"
+                >
+                  <span>{t.home.viewPortfolio}</span>
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </a>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] transition hover:border-[var(--accent)]"
+                >
+                  <span>{t.home.openAdmin}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </ScrollParallax>
           </ScrollReveal>
 
           <ScrollReveal variant="zoom" delay={140} className="lg:col-span-5">
-            <HeroSlideshow
-              slides={heroSlides}
-              studioNameEn={settings.studio_name_en}
-              studioNameTh={settings.studio_name_th}
-              fallbackSrc={DEFAULT_HERO_IMAGE}
-            />
+            <ScrollParallax speed={-24}>
+              <HeroSlideshow
+                slides={heroSlides}
+                studioNameEn={settings.studio_name_en}
+                studioNameTh={settings.studio_name_th}
+                fallbackSrc={DEFAULT_HERO_IMAGE}
+              />
+            </ScrollParallax>
           </ScrollReveal>
         </div>
       </section>
@@ -352,82 +361,86 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Portrait Column */}
             <ScrollReveal variant="left" className="lg:col-span-5">
-              <div className="border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
-                <div className="aspect-[4/5] overflow-hidden bg-[var(--bg)]">
-                  {aboutPortraitUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={aboutPortraitUrl}
-                      alt={aboutName}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[var(--muted)]">
-                      <Camera className="h-10 w-10" strokeWidth={1} />
-                    </div>
-                  )}
+              <ScrollParallax speed={-26}>
+                <div className="border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+                  <div className="aspect-[4/5] overflow-hidden bg-[var(--bg)]">
+                    {aboutPortraitUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={aboutPortraitUrl}
+                        alt={aboutName}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[var(--muted)]">
+                        <Camera className="h-10 w-10" strokeWidth={1} />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </ScrollParallax>
             </ScrollReveal>
 
             {/* Bio & Stats Column */}
             <ScrollReveal variant="right" delay={100} className="lg:col-span-7">
-              <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[var(--accent)]">
-                About Photographer
-              </p>
-              <h2 className="font-editorial mt-2 text-3xl font-light sm:text-5xl">
-                {aboutName}
-              </h2>
-              {aboutRole && (
-                <p className="mt-2 text-xs uppercase tracking-[0.2em] text-[var(--muted)] sm:text-sm">
-                  {aboutRole}
+              <ScrollParallax speed={10}>
+                <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[var(--accent)]">
+                  About Photographer
                 </p>
-              )}
+                <h2 className="font-editorial mt-2 text-3xl font-light sm:text-5xl">
+                  {aboutName}
+                </h2>
+                {aboutRole && (
+                  <p className="mt-2 text-xs uppercase tracking-[0.2em] text-[var(--muted)] sm:text-sm">
+                    {aboutRole}
+                  </p>
+                )}
 
-              {aboutBio && (
-                <p className="mt-6 whitespace-pre-line text-sm leading-loose text-[var(--muted)] sm:text-base">
-                  {aboutBio}
-                </p>
-              )}
+                {aboutBio && (
+                  <p className="mt-6 whitespace-pre-line text-sm leading-loose text-[var(--muted)] sm:text-base">
+                    {aboutBio}
+                  </p>
+                )}
 
-              {aboutStats.length > 0 && (
-                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {aboutStats.map((stat, idx) => (
-                    <ScrollReveal
-                      key={`${stat.label}-${idx}`}
-                      variant="up"
-                      delay={140 + idx * 70}
-                      className="h-full"
-                    >
-                      <div className="h-full border border-[var(--border)] bg-[var(--surface)] p-4">
-                        <p className="font-editorial text-xl font-normal text-[var(--text)] sm:text-2xl">
-                          {stat.value}
-                        </p>
-                        <p className="mt-1 text-xs text-[var(--muted)]">
-                          {stat.label}
-                        </p>
-                      </div>
-                    </ScrollReveal>
-                  ))}
+                {aboutStats.length > 0 && (
+                  <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    {aboutStats.map((stat, idx) => (
+                      <ScrollReveal
+                        key={`${stat.label}-${idx}`}
+                        variant="up"
+                        delay={140 + idx * 70}
+                        className="h-full"
+                      >
+                        <div className="h-full border border-[var(--border)] bg-[var(--surface)] p-4">
+                          <p className="font-editorial text-xl font-normal text-[var(--text)] sm:text-2xl">
+                            {stat.value}
+                          </p>
+                          <p className="mt-1 text-xs text-[var(--muted)]">
+                            {stat.label}
+                          </p>
+                        </div>
+                      </ScrollReveal>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#packages"
+                    className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+                  >
+                    <span>{locale === "th" ? "ดูแพ็คเกจ & เรทราคา" : "View Packages"}</span>
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] transition hover:border-[var(--accent)]"
+                  >
+                    <span>{locale === "th" ? "ติดต่อสอบถามคิวงาน" : "Book a Date"}</span>
+                  </a>
                 </div>
-              )}
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#packages"
-                  className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
-                >
-                  <span>{locale === "th" ? "ดูแพ็คเกจ & เรทราคา" : "View Packages"}</span>
-                  <ArrowDown className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] transition hover:border-[var(--accent)]"
-                >
-                  <span>{locale === "th" ? "ติดต่อสอบถามคิวงาน" : "Book a Date"}</span>
-                </a>
-              </div>
+              </ScrollParallax>
             </ScrollReveal>
           </div>
         </div>
