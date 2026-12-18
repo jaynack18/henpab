@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, Instagram, Link2, Loader2 } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import type { Locale, StudioSettings } from "@/lib/types";
 
 interface ContactSectionProps {
@@ -121,7 +122,7 @@ export function ContactSection({
       <div className="mx-auto max-w-6xl px-6 sm:px-10">
         <div className="grid items-start gap-12 md:grid-cols-12">
           {/* Left Column: Contact Info & Social Icons (matching attached design) */}
-          <div className="md:col-span-5">
+          <ScrollReveal variant="left" className="md:col-span-5">
             <h2 className="text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl">
               Contact
             </h2>
@@ -208,10 +209,10 @@ export function ContactSection({
                 )}
               </div>
             )}
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Sharp Bordered Form Stack + Centered Overlapping Send Button */}
-          <div className="md:col-span-7">
+          <ScrollReveal variant="right" delay={100} className="md:col-span-7">
             <form onSubmit={handleSubmit} className="space-y-3">
               {/* Honeypot */}
               <input
@@ -310,7 +311,7 @@ export function ContactSection({
                 </div>
               )}
             </form>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

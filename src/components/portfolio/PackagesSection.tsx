@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import {
   PACKAGE_CATEGORIES,
   getStudioMediaUrl,
@@ -91,7 +92,8 @@ export function PackagesSection({
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         {/* Section Header */}
-        <div className="flex flex-col gap-6 border-b border-[var(--border)] pb-6 md:flex-row md:items-end md:justify-between">
+        <ScrollReveal variant="up">
+          <div className="flex flex-col gap-6 border-b border-[var(--border)] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] uppercase tracking-[0.26em] text-[var(--accent)]">
               Packages &amp; Rates
@@ -139,6 +141,7 @@ export function PackagesSection({
             })}
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Packages Grid */}
         {filteredPackages.length === 0 ? (
@@ -149,7 +152,7 @@ export function PackagesSection({
           </div>
         ) : (
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
-            {filteredPackages.map((pkg) => {
+            {filteredPackages.map((pkg, pkgIdx) => {
               const sampleVisuals: LightboxPhoto[] = (pkg.sample_photos || [])
                 .map((item, idx) => {
                   const thumb = getStudioMediaUrl(item, "thumb");
@@ -165,14 +168,19 @@ export function PackagesSection({
                 .filter((x): x is LightboxPhoto => x !== null);
 
               return (
-                <article
-                  key={pkg.id}
-                  className={`flex flex-col justify-between border bg-[var(--bg)] p-6 transition sm:p-8 ${
-                    pkg.is_featured
-                      ? "border-[var(--accent)] shadow-sm"
-                      : "border-[var(--border)] hover:border-[var(--accent)]"
-                  }`}
+                <ScrollReveal
+                  key={`${activeCategory}-${pkg.id}`}
+                  variant="up"
+                  delay={(pkgIdx % 2) * 100}
+                  className="h-full"
                 >
+                  <article
+                    className={`flex h-full flex-col justify-between border bg-[var(--bg)] p-6 transition sm:p-8 ${
+                      pkg.is_featured
+                        ? "border-[var(--accent)] shadow-sm"
+                        : "border-[var(--border)] hover:border-[var(--accent)]"
+                    }`}
+                  >
                   <div>
                     {/* Top badges & rate */}
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
@@ -283,7 +291,8 @@ export function PackagesSection({
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                </article>
+                  </article>
+                </ScrollReveal>
               );
             })}
           </div>

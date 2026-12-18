@@ -7,6 +7,7 @@ import { ContactSection } from "@/components/portfolio/ContactSection";
 import { HeroSlideshow, type HeroSlideVisual } from "@/components/portfolio/HeroSlideshow";
 import { PackagesSection } from "@/components/portfolio/PackagesSection";
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getPublicHeroSlideUrl, parseHeroSlides } from "@/lib/hero-slides";
 import {
@@ -106,7 +107,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
       {/* Editorial Top Nav */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-10 sm:py-5">
@@ -205,7 +206,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
       {/* Studio Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-16 pt-14 sm:px-10 sm:pb-24 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <ScrollReveal variant="up" className="lg:col-span-7">
             <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--accent)]">
               {t.home.eyebrow}
             </p>
@@ -232,99 +233,109 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-5">
+          <ScrollReveal variant="zoom" delay={140} className="lg:col-span-5">
             <HeroSlideshow
               slides={heroSlides}
               studioNameEn={settings.studio_name_en}
               studioNameTh={settings.studio_name_th}
               fallbackSrc={DEFAULT_HERO_IMAGE}
             />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Public Galleries Showcase */}
       <section id="portfolio" className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          <div className="flex items-end justify-between border-b border-[var(--border)] pb-5">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.26em] text-[var(--accent)]">
-                Portfolio
-              </p>
-              <h2 className="font-editorial mt-1 text-3xl font-light sm:text-4xl">
-                {t.home.featuredTitle}
-              </h2>
-            </div>
-          </div>
-
-          {galleries.length === 0 ? (
-            <div className="mt-12 border border-[var(--border)] bg-[var(--bg)] p-8 sm:p-12">
-              <h3 className="font-editorial text-2xl font-normal sm:text-3xl">
-                {t.home.featuredEmptyTitle}
-              </h3>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-                {t.home.featuredEmptyDesc}
-              </p>
-              <div className="mt-6">
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 bg-[var(--text)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
-                >
-                  <span>{t.home.openAdmin}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
+          <ScrollReveal variant="up">
+            <div className="flex items-end justify-between border-b border-[var(--border)] pb-5">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.26em] text-[var(--accent)]">
+                  Portfolio
+                </p>
+                <h2 className="font-editorial mt-1 text-3xl font-light sm:text-4xl">
+                  {t.home.featuredTitle}
+                </h2>
               </div>
             </div>
+          </ScrollReveal>
+
+          {galleries.length === 0 ? (
+            <ScrollReveal variant="up" delay={100}>
+              <div className="mt-12 border border-[var(--border)] bg-[var(--bg)] p-8 sm:p-12">
+                <h3 className="font-editorial text-2xl font-normal sm:text-3xl">
+                  {t.home.featuredEmptyTitle}
+                </h3>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+                  {t.home.featuredEmptyDesc}
+                </p>
+                <div className="mt-6">
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-2 bg-[var(--text)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+                  >
+                    <span>{t.home.openAdmin}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
           ) : (
             <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {galleries.map((gal) => {
+              {galleries.map((gal, idx) => {
                 const coverSrc = gal.cover_photo_file_id
                   ? `/api/media/${encodeURIComponent(gal.slug)}/${encodeURIComponent(
                     gal.cover_photo_file_id
                   )}?variant=thumb`
                   : null;
                 return (
-                  <Link
+                  <ScrollReveal
                     key={gal.id}
-                    href={`/g/${gal.slug}`}
-                    className="group block border border-[var(--border)] bg-[var(--bg)] transition hover:border-[var(--accent)]"
+                    variant="up"
+                    delay={(idx % 3) * 90}
+                    className="h-full"
                   >
-                    <div className="aspect-[4/3] overflow-hidden bg-[var(--surface)]">
-                      {coverSrc ? (
-                        <img
-                          src={coverSrc}
-                          alt={gal.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                          style={{
-                            objectPosition: `${gal.cover_focal_x}% ${gal.cover_focal_y}%`,
-                          }}
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-[var(--muted)]">
-                          <Camera className="h-8 w-8" strokeWidth={1} />
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-5">
-                      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[var(--muted)]">
-                        <span>{formatDate(gal.event_date) || "Gallery"}</span>
-                        <span>
-                          {gal.photo_count} {t.home.photosCount}
-                        </span>
+                    <Link
+                      href={`/g/${gal.slug}`}
+                      className="group block h-full border border-[var(--border)] bg-[var(--bg)] transition hover:border-[var(--accent)]"
+                    >
+                      <div className="aspect-[4/3] overflow-hidden bg-[var(--surface)]">
+                        {coverSrc ? (
+                          <img
+                            src={coverSrc}
+                            alt={gal.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                            style={{
+                              objectPosition: `${gal.cover_focal_x}% ${gal.cover_focal_y}%`,
+                            }}
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-[var(--muted)]">
+                            <Camera className="h-8 w-8" strokeWidth={1} />
+                          </div>
+                        )}
                       </div>
-                      <h3 className="font-editorial mt-2 text-2xl font-normal group-hover:text-[var(--accent)]">
-                        {gal.title}
-                      </h3>
-                      {gal.subtitle && (
-                        <p className="mt-1 line-clamp-1 text-xs text-[var(--muted)]">
-                          {gal.subtitle}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
+                      <div className="p-5">
+                        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[var(--muted)]">
+                          <span>{formatDate(gal.event_date) || "Gallery"}</span>
+                          <span>
+                            {gal.photo_count} {t.home.photosCount}
+                          </span>
+                        </div>
+                        <h3 className="font-editorial mt-2 text-2xl font-normal group-hover:text-[var(--accent)]">
+                          {gal.title}
+                        </h3>
+                        {gal.subtitle && (
+                          <p className="mt-1 line-clamp-1 text-xs text-[var(--muted)]">
+                            {gal.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  </ScrollReveal>
                 );
               })}
             </div>
@@ -340,7 +351,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Portrait Column */}
-            <div className="lg:col-span-5">
+            <ScrollReveal variant="left" className="lg:col-span-5">
               <div className="border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
                 <div className="aspect-[4/5] overflow-hidden bg-[var(--bg)]">
                   {aboutPortraitUrl ? (
@@ -358,10 +369,10 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
                   )}
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Bio & Stats Column */}
-            <div className="lg:col-span-7">
+            <ScrollReveal variant="right" delay={100} className="lg:col-span-7">
               <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[var(--accent)]">
                 About Photographer
               </p>
@@ -383,17 +394,21 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
               {aboutStats.length > 0 && (
                 <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {aboutStats.map((stat, idx) => (
-                    <div
+                    <ScrollReveal
                       key={`${stat.label}-${idx}`}
-                      className="border border-[var(--border)] bg-[var(--surface)] p-4"
+                      variant="up"
+                      delay={140 + idx * 70}
+                      className="h-full"
                     >
-                      <p className="font-editorial text-xl font-normal text-[var(--text)] sm:text-2xl">
-                        {stat.value}
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--muted)]">
-                        {stat.label}
-                      </p>
-                    </div>
+                      <div className="h-full border border-[var(--border)] bg-[var(--surface)] p-4">
+                        <p className="font-editorial text-xl font-normal text-[var(--text)] sm:text-2xl">
+                          {stat.value}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--muted)]">
+                          {stat.label}
+                        </p>
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               )}
@@ -413,7 +428,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
                   <span>{locale === "th" ? "ติดต่อสอบถามคิวงาน" : "Book a Date"}</span>
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -434,7 +449,8 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
 
       {/* Contact Footer */}
       <footer className="border-t border-[var(--border)] py-12">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+        <ScrollReveal variant="fade">
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <div>
             {settings.logo_url ? (
               <img
@@ -489,7 +505,8 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
               </a>
             )}
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
       </footer>
     </div>
   );
