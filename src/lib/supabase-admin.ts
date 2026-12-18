@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_ABOUT_PROFILE } from "@/lib/studio-content-defaults";
 import type { StudioSettings } from "@/lib/types";
 
 export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
@@ -10,6 +11,11 @@ export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
   logo_url: "/logo.png",
   hero_image_url:
     "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80",
+  about_name: DEFAULT_ABOUT_PROFILE.about_name,
+  about_role: DEFAULT_ABOUT_PROFILE.about_role,
+  about_bio: DEFAULT_ABOUT_PROFILE.about_bio,
+  about_portrait: DEFAULT_ABOUT_PROFILE.about_portrait,
+  about_stats: DEFAULT_ABOUT_PROFILE.about_stats,
   contact_line: null,
   contact_ig: null,
   contact_fb: null,
@@ -74,6 +80,14 @@ export async function getStudioSettings(): Promise<StudioSettings> {
     return {
       ...row,
       logo_url: row.logo_url || "/logo.png",
+      about_name: row.about_name ?? DEFAULT_ABOUT_PROFILE.about_name,
+      about_role: row.about_role ?? DEFAULT_ABOUT_PROFILE.about_role,
+      about_bio: row.about_bio ?? DEFAULT_ABOUT_PROFILE.about_bio,
+      about_portrait: row.about_portrait ?? DEFAULT_ABOUT_PROFILE.about_portrait,
+      about_stats:
+        Array.isArray(row.about_stats) && row.about_stats.length > 0
+          ? row.about_stats
+          : DEFAULT_ABOUT_PROFILE.about_stats,
     };
   } catch {
     return DEFAULT_STUDIO_SETTINGS;

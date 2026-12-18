@@ -4,6 +4,19 @@ import { getAdminSession } from "@/lib/auth";
 import { serializeHeroSlides } from "@/lib/hero-slides";
 import { getStudioSettings, getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
+const mediaItemSchema = z.object({
+  type: z.enum(["drive", "url"]),
+  fileId: z.string().max(200).optional(),
+  gallerySlug: z.string().max(200).optional(),
+  filename: z.string().max(300).optional(),
+  url: z.string().max(1000).optional(),
+});
+
+const aboutStatSchema = z.object({
+  label: z.string().min(1).max(80),
+  value: z.string().min(1).max(80),
+});
+
 const heroSlideSchema = z.object({
   type: z.enum(["drive", "url"]),
   fileId: z.string().max(200).optional(),
@@ -20,6 +33,11 @@ const updateSettingsSchema = z.object({
   logo_url: z.string().max(500).nullable().optional(),
   hero_image_url: z.string().max(15000).nullable().optional(),
   hero_slides: z.array(heroSlideSchema).max(30).optional(),
+  about_name: z.string().max(200).nullable().optional(),
+  about_role: z.string().max(200).nullable().optional(),
+  about_bio: z.string().max(3000).nullable().optional(),
+  about_portrait: mediaItemSchema.nullable().optional(),
+  about_stats: z.array(aboutStatSchema).max(10).optional(),
   contact_line: z.string().max(300).nullable().optional(),
   contact_ig: z.string().max(300).nullable().optional(),
   contact_fb: z.string().max(300).nullable().optional(),
@@ -63,7 +81,7 @@ export async function PATCH(request: NextRequest) {
         ? serializeHeroSlides(parsed.data.hero_slides)
         : emptyToNull(parsed.data.hero_image_url);
 
-    const payload = {
+    const corePayload = {
       id: 1,
       studio_name_th: parsed.data.studio_name_th.trim(),
       studio_name_en: parsed.data.studio_name_en.trim(),
@@ -78,14 +96,46 @@ export async function PATCH(request: NextRequest) {
       contact_phone: emptyToNull(parsed.data.contact_phone),
       default_locale: parsed.data.default_locale,
       default_theme: parsed.data.default_theme,
+      updated_at: new Date().toISOString(),
     };
 
+    const fullPayload: Record<string, unknown> = { ...corePayload };
+    if (parsed.data.about_name !== undefined) {
+      fullPayload.about_name = emptyToNull(parsed.data.about_name);
+    }
+    if (parsed.data.about_role !== undefined) {
+      fullPayload.about_role = emptyToNull(parsed.data.about_role);
+    }
+    if (parsed.data.about_bio !== undefined) {
+      fullPayload.about_bio = emptyToNull(parsed.data.about_bio);
+    }
+    if (parsed.data.about_portrait !== undefined) {
+      fullPayload.about_portrait = parsed.data.about_portrait;
+    }
+    if (parsed.data.about_stats !== undefined) {
+      fullPayload.about_stats = parsed.data.about_stats.map((s) => ({
+        label: s.label.trim(),
+        value: s.value.trim(),
+      }));
+    }
+
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("studio_settings")
-      .upsert(payload)
+      .upsert(fullPayload)
       .select("*")
       .single();
+
+    if (error && /about_/i.test(error.message || "")) {
+      // Fallback if migration 0003 columns have not been applied yet
+      const fallback = await supabase
+        .from("studio_settings")
+        .upsert(corePayload)
+        .select("*")
+        .single();
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,6 +1,46 @@
 export type Locale = "th" | "en";
 export type ThemeMode = "light" | "dark";
 
+export interface AboutStatItem {
+  label: string;
+  value: string;
+}
+
+export type PackageCategory =
+  | "wedding"
+  | "prewedding"
+  | "ordination"
+  | "graduation"
+  | "event";
+
+export interface PhotoPackage {
+  id: string;
+  category: PackageCategory;
+  title: string;
+  price_label: string;
+  duration_label: string;
+  description: string;
+  features: string[];
+  sample_photos: InvitationMediaItem[];
+  is_featured: boolean;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  subject: string | null;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
 export interface StudioSettings {
   id: number;
   studio_name_th: string;
@@ -9,6 +49,11 @@ export interface StudioSettings {
   tagline_en: string;
   logo_url: string | null;
   hero_image_url: string | null;
+  about_name?: string | null;
+  about_role?: string | null;
+  about_bio?: string | null;
+  about_portrait?: InvitationMediaItem | null;
+  about_stats?: AboutStatItem[];
   contact_line: string | null;
   contact_ig: string | null;
   contact_fb: string | null;

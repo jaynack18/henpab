@@ -13,12 +13,20 @@ import {
   Save,
   Search,
   Trash2,
+  User,
   X,
 } from "lucide-react";
+import { InvitationPhotoPickerModal } from "@/components/admin/InvitationPhotoPickerModal";
 import { parseHeroSlides } from "@/lib/hero-slides";
+import {
+  DEFAULT_ABOUT_PROFILE,
+  getStudioMediaUrl,
+} from "@/lib/studio-content-defaults";
 import type {
+  AboutStatItem,
   AdminPhotoItem,
   HeroSlide,
+  InvitationMediaItem,
   Locale,
   StudioSettings,
   ThemeMode,
@@ -48,6 +56,9 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
     tagline_th: initialSettings.tagline_th,
     tagline_en: initialSettings.tagline_en,
     logo_url: initialSettings.logo_url ?? "",
+    about_name: initialSettings.about_name ?? DEFAULT_ABOUT_PROFILE.about_name,
+    about_role: initialSettings.about_role ?? DEFAULT_ABOUT_PROFILE.about_role,
+    about_bio: initialSettings.about_bio ?? DEFAULT_ABOUT_PROFILE.about_bio,
     contact_line: initialSettings.contact_line ?? "",
     contact_ig: initialSettings.contact_ig ?? "",
     contact_fb: initialSettings.contact_fb ?? "",
@@ -59,6 +70,16 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
 
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(() =>
     parseHeroSlides(initialSettings.hero_image_url)
+  );
+  const [aboutPortrait, setAboutPortrait] = useState<InvitationMediaItem | null>(
+    initialSettings.about_portrait ?? DEFAULT_ABOUT_PROFILE.about_portrait
+  );
+  const [aboutPortraitUrlInput, setAboutPortraitUrlInput] = useState("");
+  const [showPortraitPicker, setShowPortraitPicker] = useState(false);
+  const [aboutStats, setAboutStats] = useState<AboutStatItem[]>(
+    initialSettings.about_stats && initialSettings.about_stats.length > 0
+      ? initialSettings.about_stats
+      : DEFAULT_ABOUT_PROFILE.about_stats
   );
   const [customSlideUrl, setCustomSlideUrl] = useState("");
   const [showPhotoBrowser, setShowPhotoBrowser] = useState(false);
@@ -195,6 +216,10 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
         body: JSON.stringify({
           ...form,
           hero_slides: heroSlides,
+          about_portrait: aboutPortrait,
+          about_stats: aboutStats.filter(
+            (s) => s.label.trim().length > 0 && s.value.trim().length > 0
+          ),
         }),
       });
       const data = await res.json();
@@ -542,6 +567,177 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
           )}
         </div>
 
+        {/* Photographer About Profile */}
+        <div className="space-y-4 border border-[var(--border)] bg-[var(--bg)] p-5">
+          <div className="flex items-center gap-2">
+            <User className="h-4 w-4 text-[var(--accent)]" />
+            <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
+              แนะนำตัวช่างภาพ (About Photographer หน้าแรก)
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[var(--muted)]">
+                ชื่อช่างภาพ / ชื่อเรียก
+              </label>
+              <input
+                type="text"
+                value={form.about_name}
+                onChange={(e) => setForm({ ...form, about_name: e.target.value })}
+                placeholder="เช่น ช่างภาพประจำ เห็นภาพสตูดิโอ"
+                className="mt-1.5 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--muted)]">
+                ตำแหน่ง / สไตล์การถ่าย
+              </label>
+              <input
+                type="text"
+                value={form.about_role}
+                onChange={(e) => setForm({ ...form, about_role: e.target.value })}
+                placeholder="Lead Photographer & Visual Storyteller"
+                className="mt-1.5 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[var(--muted)]">
+              ประวัติ &amp; แนวทางการถ่ายภาพ
+            </label>
+            <textarea
+              rows={3}
+              value={form.about_bio}
+              onChange={(e) => setForm({ ...form, about_bio: e.target.value })}
+              className="mt-1.5 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+
+          {/* Portrait Image Picker */}
+          <div className="space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[var(--text)]">
+                รูปโปรไฟล์ช่างภาพ
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {aboutPortrait && (
+                  <button
+                    type="button"
+                    onClick={() => setAboutPortrait(null)}
+                    className="border border-[var(--border)] px-3 py-1.5 text-xs text-red-500 hover:border-red-400"
+                  >
+                    ลบรูป
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowPortraitPicker(true)}
+                  className="inline-flex items-center gap-1.5 bg-[var(--text)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90"
+                >
+                  <Images className="h-3.5 w-3.5" />
+                  <span>เลือกภาพจาก Google Drive</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              {getStudioMediaUrl(aboutPortrait, "thumb") && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={getStudioMediaUrl(aboutPortrait, "thumb")!}
+                  alt="Photographer portrait preview"
+                  className="h-24 w-20 border border-[var(--border)] object-cover"
+                />
+              )}
+              <div className="flex flex-1 gap-2">
+                <input
+                  type="url"
+                  value={aboutPortraitUrlInput}
+                  onChange={(e) => setAboutPortraitUrlInput(e.target.value)}
+                  placeholder="หรือวาง URL รูปโปรไฟล์ (https://...)"
+                  className="flex-1 border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const clean = aboutPortraitUrlInput.trim();
+                    if (!clean) return;
+                    setAboutPortrait({
+                      type: "url",
+                      url: clean,
+                      filename: "Photographer Portrait",
+                    });
+                    setAboutPortraitUrlInput("");
+                  }}
+                  className="border border-[var(--border)] px-3 py-2 text-xs hover:border-[var(--accent)]"
+                >
+                  ใช้ URL
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Stats / Highlights */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-[var(--muted)]">
+                จุดเด่น / ตัวเลขสถิติ (แสดงสูงสุด 4–6 ช่อง)
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setAboutStats((prev) => [
+                    ...prev,
+                    { label: "หัวข้อใหม่", value: "รายละเอียด" },
+                  ])
+                }
+                className="inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs hover:border-[var(--accent)]"
+              >
+                <Plus className="h-3 w-3" />
+                <span>เพิ่มรายการ</span>
+              </button>
+            </div>
+
+            {aboutStats.map((stat, idx) => (
+              <div key={idx} className="grid gap-2 sm:grid-cols-12">
+                <input
+                  type="text"
+                  value={stat.value}
+                  onChange={(e) => {
+                    const next = [...aboutStats];
+                    next[idx] = { ...next[idx], value: e.target.value };
+                    setAboutStats(next);
+                  }}
+                  placeholder="เช่น 7+ ปี"
+                  className="border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs sm:col-span-5"
+                />
+                <input
+                  type="text"
+                  value={stat.label}
+                  onChange={(e) => {
+                    const next = [...aboutStats];
+                    next[idx] = { ...next[idx], label: e.target.value };
+                    setAboutStats(next);
+                  }}
+                  placeholder="เช่น ประสบการณ์ถ่ายภาพ"
+                  className="border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs sm:col-span-6"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAboutStats((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  className="flex items-center justify-center border border-[var(--border)] bg-[var(--surface)] px-2 py-2 text-red-500 hover:border-red-400 sm:col-span-1"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label className="block text-xs font-medium text-[var(--muted)]">LINE ID / URL</label>
@@ -632,6 +828,18 @@ export function SettingsForm({ initialSettings, driveStatus }: SettingsFormProps
           </button>
         </div>
       </form>
+
+      {showPortraitPicker && (
+        <InvitationPhotoPickerModal
+          mode="single"
+          selectedItems={aboutPortrait ? [aboutPortrait] : []}
+          onConfirm={(items) => {
+            setAboutPortrait(items[0] || null);
+            setShowPortraitPicker(false);
+          }}
+          onClose={() => setShowPortraitPicker(false)}
+        />
+      )}
     </div>
   );
 }

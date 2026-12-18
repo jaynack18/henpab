@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Camera, Instagram, Mail, MessageCircle, Phone } from "lucide-react";
+import { ContactSection } from "@/components/portfolio/ContactSection";
 import { HeroSlideshow, type HeroSlideVisual } from "@/components/portfolio/HeroSlideshow";
+import { PackagesSection } from "@/components/portfolio/PackagesSection";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getPublicHeroSlideUrl, parseHeroSlides } from "@/lib/hero-slides";
-import type { GallerySummary, StudioSettings } from "@/lib/types";
+import {
+  DEFAULT_ABOUT_PROFILE,
+  getStudioMediaUrl,
+} from "@/lib/studio-content-defaults";
+import type { GallerySummary, PhotoPackage, StudioSettings } from "@/lib/types";
 
 const DEFAULT_HERO_IMAGE =
   "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85";
@@ -15,10 +21,12 @@ const DEFAULT_HERO_IMAGE =
 interface PortfolioViewProps {
   settings: StudioSettings;
   galleries: GallerySummary[];
+  packages: PhotoPackage[];
 }
 
-export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
+export function PortfolioView({ settings, galleries, packages }: PortfolioViewProps) {
   const { locale, toggleLocale, t } = useLocale();
+  const [contactSubject, setContactSubject] = useState("");
 
   const studioPrimary =
     locale === "th" ? settings.studio_name_th : settings.studio_name_en;
@@ -74,11 +82,34 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
     }
   };
 
+  const aboutPortraitUrl =
+    getStudioMediaUrl(settings.about_portrait, "view") ||
+    getStudioMediaUrl(DEFAULT_ABOUT_PROFILE.about_portrait, "view");
+  const aboutName = settings.about_name || DEFAULT_ABOUT_PROFILE.about_name;
+  const aboutRole = settings.about_role || DEFAULT_ABOUT_PROFILE.about_role;
+  const aboutBio = settings.about_bio || DEFAULT_ABOUT_PROFILE.about_bio;
+  const aboutStats =
+    settings.about_stats && settings.about_stats.length > 0
+      ? settings.about_stats
+      : DEFAULT_ABOUT_PROFILE.about_stats;
+
+  const handleInquirePackage = (packageTitle: string) => {
+    setContactSubject(
+      locale === "th"
+        ? `สนใจแพ็คเกจ: ${packageTitle}`
+        : `Package Inquiry: ${packageTitle}`
+    );
+    const el = document.getElementById("contact");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Editorial Top Nav */}
-      <header className="border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 sm:px-10">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 sm:px-10 sm:py-5">
           <Link href="/" className="flex items-center gap-3">
             {settings.logo_url ? (
               <div className="flex items-center gap-3">
@@ -111,6 +142,32 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
           </Link>
 
           <nav className="flex items-center gap-3 sm:gap-5">
+            <div className="hidden items-center gap-5 md:flex">
+              <a
+                href="#portfolio"
+                className="text-xs uppercase tracking-[0.16em] text-[var(--muted)] transition hover:text-[var(--text)]"
+              >
+                {locale === "th" ? "ผลงาน" : "Portfolio"}
+              </a>
+              <a
+                href="#about"
+                className="text-xs uppercase tracking-[0.16em] text-[var(--muted)] transition hover:text-[var(--text)]"
+              >
+                {locale === "th" ? "แนะนำตัว" : "About"}
+              </a>
+              <a
+                href="#packages"
+                className="text-xs uppercase tracking-[0.16em] text-[var(--muted)] transition hover:text-[var(--text)]"
+              >
+                {locale === "th" ? "แพ็คเกจ" : "Packages"}
+              </a>
+              <a
+                href="#contact"
+                className="text-xs uppercase tracking-[0.16em] text-[var(--muted)] transition hover:text-[var(--text)]"
+              >
+                {locale === "th" ? "ติดต่อ" : "Contact"}
+              </a>
+            </div>
             <Link
               href="/admin"
               className="text-xs uppercase tracking-[0.18em] text-[var(--muted)] transition hover:text-[var(--text)]"
@@ -126,6 +183,22 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
               {locale === "th" ? "EN" : "TH"}
             </button>
           </nav>
+        </div>
+
+        {/* Mobile Quick Anchor Bar */}
+        <div className="flex items-center justify-center gap-5 border-t border-[var(--border)] px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] md:hidden">
+          <a href="#portfolio" className="hover:text-[var(--text)]">
+            {locale === "th" ? "ผลงาน" : "Portfolio"}
+          </a>
+          <a href="#about" className="hover:text-[var(--text)]">
+            {locale === "th" ? "แนะนำตัว" : "About"}
+          </a>
+          <a href="#packages" className="hover:text-[var(--text)]">
+            {locale === "th" ? "แพ็คเกจ" : "Packages"}
+          </a>
+          <a href="#contact" className="hover:text-[var(--text)]">
+            {locale === "th" ? "ติดต่อ" : "Contact"}
+          </a>
         </div>
       </header>
 
@@ -173,7 +246,7 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
       </section>
 
       {/* Public Galleries Showcase */}
-      <section id="portfolio" className="border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24">
+      <section id="portfolio" className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <div className="flex items-end justify-between border-b border-[var(--border)] pb-5">
             <div>
@@ -258,6 +331,106 @@ export function PortfolioView({ settings, galleries }: PortfolioViewProps) {
           )}
         </div>
       </section>
+
+      {/* Photographer About Section */}
+      <section
+        id="about"
+        className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--bg)] py-16 sm:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6 sm:px-10">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            {/* Portrait Column */}
+            <div className="lg:col-span-5">
+              <div className="border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+                <div className="aspect-[4/5] overflow-hidden bg-[var(--bg)]">
+                  {aboutPortraitUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={aboutPortraitUrl}
+                      alt={aboutName}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-[var(--muted)]">
+                      <Camera className="h-10 w-10" strokeWidth={1} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Bio & Stats Column */}
+            <div className="lg:col-span-7">
+              <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[var(--accent)]">
+                About Photographer
+              </p>
+              <h2 className="font-editorial mt-2 text-3xl font-light sm:text-5xl">
+                {aboutName}
+              </h2>
+              {aboutRole && (
+                <p className="mt-2 text-xs uppercase tracking-[0.2em] text-[var(--muted)] sm:text-sm">
+                  {aboutRole}
+                </p>
+              )}
+
+              {aboutBio && (
+                <p className="mt-6 whitespace-pre-line text-sm leading-loose text-[var(--muted)] sm:text-base">
+                  {aboutBio}
+                </p>
+              )}
+
+              {aboutStats.length > 0 && (
+                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {aboutStats.map((stat, idx) => (
+                    <div
+                      key={`${stat.label}-${idx}`}
+                      className="border border-[var(--border)] bg-[var(--surface)] p-4"
+                    >
+                      <p className="font-editorial text-xl font-normal text-[var(--text)] sm:text-2xl">
+                        {stat.value}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href="#packages"
+                  className="inline-flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+                >
+                  <span>{locale === "th" ? "ดูแพ็คเกจ & เรทราคา" : "View Packages"}</span>
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 border border-[var(--border)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] transition hover:border-[var(--accent)]"
+                >
+                  <span>{locale === "th" ? "ติดต่อสอบถามคิวงาน" : "Book a Date"}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Packages, Rates & Sample Galleries */}
+      <PackagesSection
+        packages={packages}
+        locale={locale}
+        onInquirePackage={handleInquirePackage}
+      />
+
+      {/* Contact Form & Studio Info */}
+      <ContactSection
+        settings={settings}
+        locale={locale}
+        prefilledSubject={contactSubject}
+      />
 
       {/* Contact Footer */}
       <footer className="border-t border-[var(--border)] py-12">
