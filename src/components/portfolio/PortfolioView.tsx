@@ -153,7 +153,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
                 href="#about"
                 className="text-xs uppercase tracking-[0.16em] text-[var(--muted)] transition hover:text-[var(--text)]"
               >
-                {locale === "th" ? "แนะนำตัว" : "About"}
+                {locale === "th" ? "โปรไฟล์ช่างภาพ" : "About"}
               </a>
               <a
                 href="#packages"
@@ -191,7 +191,7 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
             {locale === "th" ? "ผลงาน" : "Portfolio"}
           </a>
           <a href="#about" className="hover:text-[var(--text)]">
-            {locale === "th" ? "แนะนำตัว" : "About"}
+            {locale === "th" ? "โปรไฟล์ช่างภาพ" : "About"}
           </a>
           <a href="#packages" className="hover:text-[var(--text)]">
             {locale === "th" ? "แพ็คเกจ" : "Packages"}
@@ -282,8 +282,8 @@ export function PortfolioView({ settings, galleries, packages }: PortfolioViewPr
               {galleries.map((gal) => {
                 const coverSrc = gal.cover_photo_file_id
                   ? `/api/media/${encodeURIComponent(gal.slug)}/${encodeURIComponent(
-                      gal.cover_photo_file_id
-                    )}?variant=thumb`
+                    gal.cover_photo_file_id
+                  )}?variant=thumb`
                   : null;
                 return (
                   <Link
