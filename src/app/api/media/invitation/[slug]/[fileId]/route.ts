@@ -10,7 +10,7 @@ export async function GET(
   const { slug, fileId } = await context.params;
   const variantParam = request.nextUrl.searchParams.get("variant") || "view";
   const maxSize =
-    variantParam === "thumb" ? 800 : variantParam === "og" ? 1200 : 1800;
+    variantParam === "thumb" ? 560 : variantParam === "og" ? 1200 : 1500;
 
   const invitation = await getInvitationBySlug(slug);
   if (!invitation) {
@@ -59,7 +59,7 @@ export async function GET(
     headers.set(
       "Cache-Control",
       invitation.is_published
-        ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        ? "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000, immutable"
         : "private, max-age=600"
     );
 

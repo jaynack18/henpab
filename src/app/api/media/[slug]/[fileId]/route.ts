@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession, hasGalleryAccess } from "@/lib/auth";
 import { getGalleryRowBySlug, isGalleryExpired } from "@/lib/galleries";
-import {
-  fetchDriveOriginalStream,
-  fetchDriveThumbnail,
-  getValidAccessToken,
-} from "@/lib/google-drive";
+import { fetchDriveThumbnail, getValidAccessToken } from "@/lib/google-drive";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type Variant = "thumb" | "view" | "og" | "original";
@@ -62,16 +58,23 @@ export async function GET(
     return NextResponse.json({ error: "File does not belong to this gallery" }, { status: 404 });
   }
 
+  if (variant === "original") {
+    const driveDownloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(
+      fileId
+    )}`;
+    return NextResponse.redirect(driveDownloadUrl, {
+      status: 302,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
   try {
     const token = await getValidAccessToken();
-    const upstream =
-      variant === "original"
-        ? await fetchDriveOriginalStream(fileId, token)
-        : await fetchDriveThumbnail(
-            fileId,
-            variant === "thumb" ? 800 : variant === "og" ? 1200 : 2048,
-            token
-          );
+    const upstream = await fetchDriveThumbnail(
+      fileId,
+      variant === "thumb" ? 560 : variant === "og" ? 1200 : 1600,
+      token
+    );
 
     if (!upstream.ok || !upstream.body) {
       return NextResponse.json(
@@ -91,19 +94,12 @@ export async function GET(
       headers.set("Content-Length", contentLength);
     }
 
-    if (variant === "original") {
-      const filename = photoRow?.filename || `${slug}-${fileId}.jpg`;
-      headers.set(
-        "Content-Disposition",
-        `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`
-      );
-      headers.set("Cache-Control", "no-store");
-    } else if (isPasswordProtected) {
-      headers.set("Cache-Control", "private, max-age=3600");
+    if (isPasswordProtected) {
+      headers.set("Cache-Control", "private, max-age=604800");
     } else {
       headers.set(
         "Cache-Control",
-        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000, immutable"
       );
     }
 

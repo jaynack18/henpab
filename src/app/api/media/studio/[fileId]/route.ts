@@ -17,7 +17,7 @@ export async function GET(
 
   try {
     const token = await getValidAccessToken();
-    const maxSize = variant === "thumb" ? 700 : 1800;
+    const maxSize = variant === "thumb" ? 560 : 1600;
     const upstream = await fetchDriveThumbnail(fileId, maxSize, token);
 
     if (!upstream.ok || !upstream.body) {
@@ -38,7 +38,7 @@ export async function GET(
     }
     headers.set(
       "Cache-Control",
-      "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000, immutable"
     );
 
     return new NextResponse(upstream.body, { status: 200, headers });

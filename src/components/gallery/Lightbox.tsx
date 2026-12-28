@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   Pause,
   Play,
   X,
@@ -84,7 +85,9 @@ export function Lightbox({
     const url = getPhotoUrl(photo, variant);
     const link = document.createElement("a");
     link.href = url;
-    link.download = photo.filename;
+    if (variant === "view") {
+      link.download = photo.filename;
+    }
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     document.body.appendChild(link);
@@ -166,7 +169,7 @@ export function Lightbox({
               </button>
 
               {showDownloadMenu && (
-                <div className="absolute right-0 mt-2 w-52 border border-white/15 bg-[#171715] p-1.5 shadow-2xl">
+                <div className="absolute right-0 mt-2 w-60 border border-white/15 bg-[#171715] p-1.5 shadow-2xl">
                   <button
                     type="button"
                     onClick={() => triggerDownload("view")}
@@ -179,7 +182,10 @@ export function Lightbox({
                     onClick={() => triggerDownload("original")}
                     className="block w-full px-3 py-2 text-left text-xs text-white/90 transition hover:bg-white/10"
                   >
-                    {t.download.singleOriginal}
+                    <span className="flex items-center justify-between gap-2">
+                      <span>{t.download.singleOriginal}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
+                    </span>
                   </button>
                 </div>
               )}

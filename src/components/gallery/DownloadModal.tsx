@@ -9,6 +9,7 @@ import type { GalleryPhoto, GallerySet } from "@/lib/types";
 interface DownloadModalProps {
   galleryTitle: string;
   gallerySlug: string;
+  driveFolderId: string;
   sets: GallerySet[];
   photos: GalleryPhoto[];
   externalDownloadUrl: string | null;
@@ -21,6 +22,7 @@ const PART_SIZE = 100;
 export function DownloadModal({
   galleryTitle,
   gallerySlug,
+  driveFolderId,
   sets,
   photos,
   externalDownloadUrl,
@@ -52,8 +54,31 @@ export function DownloadModal({
   const activePartIndex = Math.min(selectedPart, parts.length - 1);
   const targetPhotos = parts[activePartIndex] || [];
 
+  const selectedSet = useMemo(
+    () =>
+      selectedSetId === "all"
+        ? null
+        : sets.find((s) => s.id === selectedSetId) ?? null,
+    [sets, selectedSetId]
+  );
+
+  const originalDriveUrl = useMemo(() => {
+    if (selectedSet?.drive_folder_id) {
+      return `https://drive.google.com/drive/folders/${encodeURIComponent(
+        selectedSet.drive_folder_id
+      )}`;
+    }
+    if (externalDownloadUrl) return externalDownloadUrl;
+    if (driveFolderId) {
+      return `https://drive.google.com/drive/folders/${encodeURIComponent(
+        driveFolderId
+      )}`;
+    }
+    return null;
+  }, [selectedSet, externalDownloadUrl, driveFolderId]);
+
   const handleStart = async () => {
-    if (targetPhotos.length === 0) return;
+    if (quality !== "view" || targetPhotos.length === 0) return;
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -73,7 +98,7 @@ export function DownloadModal({
           if (controller.signal.aborted) return;
           const idx = cursor++;
           const photo = targetPhotos[idx];
-          const url = getPhotoUrl(photo, quality);
+          const url = getPhotoUrl(photo, "view");
           const res = await fetch(url, { signal: controller.signal });
           if (!res.ok) {
             throw new Error(`HTTP ${res.status} for ${photo.filename}`);
@@ -112,7 +137,7 @@ export function DownloadModal({
       const partSuffix = parts.length > 1 ? `-part${activePartIndex + 1}` : "";
       const a = document.createElement("a");
       a.href = blobUrl;
-      a.download = `${gallerySlug}-${quality}${partSuffix}.zip`;
+      a.download = `${gallerySlug}-web${partSuffix}.zip`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -202,7 +227,11 @@ export function DownloadModal({
               <button
                 type="button"
                 disabled={isWorking}
-                onClick={() => setQuality("view")}
+                onClick={() => {
+                  setQuality("view");
+                  setStatus("idle");
+                  setErrorMessage(null);
+                }}
                 className={`border px-3.5 py-2.5 text-left text-xs transition ${
                   quality === "view"
                     ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text)]"
@@ -215,7 +244,11 @@ export function DownloadModal({
               <button
                 type="button"
                 disabled={isWorking}
-                onClick={() => setQuality("original")}
+                onClick={() => {
+                  setQuality("original");
+                  setStatus("idle");
+                  setErrorMessage(null);
+                }}
                 className={`border px-3.5 py-2.5 text-left text-xs transition ${
                   quality === "original"
                     ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text)]"
@@ -228,99 +261,123 @@ export function DownloadModal({
             </div>
           </div>
 
-          {/* Parts when > 100 photos */}
-          {parts.length > 1 && (
-            <div>
-              <label className="block text-xs font-medium uppercase tracking-[0.15em] text-[var(--muted)]">
-                {t.download.partLabel}
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {parts.map((chunk, idx) => {
-                  const startNum = idx * PART_SIZE + 1;
-                  const endNum = startNum + chunk.length - 1;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={isWorking}
-                      onClick={() => {
-                        setSelectedPart(idx);
-                        setStatus("idle");
-                      }}
-                      className={`border px-3 py-1.5 text-xs transition ${
-                        activePartIndex === idx
-                          ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
-                          : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--text)]"
-                      }`}
-                    >
-                      {t.download.partPrefix} {idx + 1} ({startNum}–{endNum})
-                    </button>
-                  );
-                })}
+          {quality === "view" ? (
+            <>
+              {/* Parts when > 100 photos */}
+              {parts.length > 1 && (
+                <div>
+                  <label className="block text-xs font-medium uppercase tracking-[0.15em] text-[var(--muted)]">
+                    {t.download.partLabel}
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {parts.map((chunk, idx) => {
+                      const startNum = idx * PART_SIZE + 1;
+                      const endNum = startNum + chunk.length - 1;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={isWorking}
+                          onClick={() => {
+                            setSelectedPart(idx);
+                            setStatus("idle");
+                          }}
+                          className={`border px-3 py-1.5 text-xs transition ${
+                            activePartIndex === idx
+                              ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]"
+                              : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--text)]"
+                          }`}
+                        >
+                          {t.download.partPrefix} {idx + 1} ({startNum}–{endNum})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Progress */}
+              {isWorking && (
+                <div className="border border-[var(--border)] bg-[var(--bg)] p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 font-medium">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
+                      {status === "zipping"
+                        ? t.download.zipping
+                        : `${t.download.preparing} ${progress.current} / ${progress.total}`}
+                    </span>
+                    <span className="text-[var(--muted)]">{pct}%</span>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden bg-[var(--border)]">
+                    <div
+                      className="h-full bg-[var(--accent)] transition-all duration-200"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {status === "done" && (
+                <div className="flex items-center gap-2 border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{t.download.done}</span>
+                </div>
+              )}
+
+              {status === "error" && errorMessage && (
+                <div className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-500">
+                  {errorMessage}
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-2">
+                {isWorking ? (
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    className="border border-[var(--border)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] transition hover:border-red-400"
+                  >
+                    {t.download.cancel}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleStart}
+                    disabled={targetPhotos.length === 0}
+                    className="flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90 disabled:opacity-40"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>
+                      {t.download.startDownload} ({targetPhotos.length})
+                    </span>
+                  </button>
+                )}
               </div>
-            </div>
-          )}
-
-          {/* Progress */}
-          {isWorking && (
-            <div className="border border-[var(--border)] bg-[var(--bg)] p-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-medium">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
-                  {status === "zipping"
-                    ? t.download.zipping
-                    : `${t.download.preparing} ${progress.current} / ${progress.total}`}
-                </span>
-                <span className="text-[var(--muted)]">{pct}%</span>
+            </>
+          ) : (
+            <div className="space-y-4">
+              <div className="border border-[var(--border)] bg-[var(--bg)] px-4 py-3.5 text-xs leading-relaxed text-[var(--muted)]">
+                {t.download.originalDriveNotice}
               </div>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden bg-[var(--border)]">
-                <div
-                  className="h-full bg-[var(--accent)] transition-all duration-200"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+
+              {originalDriveUrl && (
+                <div className="flex items-center justify-end pt-2">
+                  <a
+                    href={originalDriveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>{t.download.openOriginalDrive}</span>
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
-          {status === "done" && (
-            <div className="flex items-center gap-2 border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{t.download.done}</span>
-            </div>
-          )}
-
-          {status === "error" && errorMessage && (
-            <div className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-500">
-              {errorMessage}
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-2">
-            {isWorking ? (
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="border border-[var(--border)] px-5 py-2.5 text-xs uppercase tracking-[0.18em] transition hover:border-red-400"
-              >
-                {t.download.cancel}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleStart}
-                disabled={targetPhotos.length === 0}
-                className="flex items-center gap-2 bg-[var(--text)] px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[var(--bg)] transition hover:opacity-90 disabled:opacity-40"
-              >
-                <Download className="h-4 w-4" />
-                <span>
-                  {t.download.startDownload} ({targetPhotos.length})
-                </span>
-              </button>
-            )}
-          </div>
-
-          {externalDownloadUrl && (
+          {externalDownloadUrl && (quality === "view" || externalDownloadUrl !== originalDriveUrl) && (
             <div className="border-t border-[var(--border)] pt-4">
               <p className="text-xs text-[var(--muted)]">{t.download.externalTitle}</p>
               <a

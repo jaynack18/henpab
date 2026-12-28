@@ -31,7 +31,12 @@ export function GalleryView({ gallery, settings }: GalleryViewProps) {
   ): string => {
     if (variant === "thumb" && photo.thumb_url) return photo.thumb_url;
     if (variant === "view" && photo.view_url) return photo.view_url;
-    if (variant === "original" && photo.original_url) return photo.original_url;
+    if (variant === "original") {
+      if (photo.original_url) return photo.original_url;
+      return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(
+        photo.drive_file_id
+      )}`;
+    }
     return `/api/media/${encodeURIComponent(gallery.slug)}/${encodeURIComponent(
       photo.drive_file_id
     )}?variant=${variant}`;
@@ -248,7 +253,8 @@ export function GalleryView({ gallery, settings }: GalleryViewProps) {
                 {gallery.allow_download && (
                   <a
                     href={getPhotoUrl(photo, "original")}
-                    download={photo.filename}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     title={t.gallery.downloadSingle}
                     className="absolute bottom-3 right-3 rounded-full bg-black/60 p-2 text-white opacity-0 backdrop-blur-md transition duration-200 hover:bg-black group-hover:opacity-100"
@@ -295,6 +301,7 @@ export function GalleryView({ gallery, settings }: GalleryViewProps) {
         <DownloadModal
           galleryTitle={gallery.title}
           gallerySlug={gallery.slug}
+          driveFolderId={gallery.drive_folder_id}
           sets={gallery.sets}
           photos={gallery.photos}
           externalDownloadUrl={gallery.external_download_url}

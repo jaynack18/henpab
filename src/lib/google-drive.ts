@@ -580,30 +580,49 @@ export async function fetchDriveThumbnail(
   maxSize: number,
   accessToken: string
 ): Promise<Response> {
-  const metaRes = await fetch(
-    `${DRIVE_API_BASE}/files/${encodeURIComponent(fileId)}?fields=thumbnailLink&supportsAllDrives=true`,
-    {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-    }
-  );
-
-  if (metaRes.ok) {
-    const meta = (await metaRes.json()) as { thumbnailLink?: string };
-    if (meta.thumbnailLink) {
-      const resizedUrl = meta.thumbnailLink.replace(/=s\d+.*$/, `=s${maxSize}`);
-      const thumbRes = await fetch(resizedUrl, {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const metaRes = await fetch(
+      `${DRIVE_API_BASE}/files/${encodeURIComponent(fileId)}?fields=thumbnailLink&supportsAllDrives=true`,
+      {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: "no-store",
-      });
-      if (thumbRes.ok) {
-        return thumbRes;
       }
+    );
+
+    if (metaRes.ok) {
+      const meta = (await metaRes.json()) as { thumbnailLink?: string };
+      if (meta.thumbnailLink) {
+        const resizedUrl = meta.thumbnailLink.replace(/=s\d+.*$/, `=s${maxSize}`);
+        const thumbRes = await fetch(resizedUrl, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: "no-store",
+        });
+        if (thumbRes.ok) {
+          return thumbRes;
+        }
+        if (thumbRes.status === 401 || thumbRes.status === 403) {
+          const publicThumbRes = await fetch(resizedUrl, {
+            cache: "no-store",
+          });
+          if (publicThumbRes.ok) {
+            return publicThumbRes;
+          }
+        }
+      }
+    }
+
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
   }
 
-  // Fallback to full media stream if Drive didn't provide a thumbnailLink
-  return fetchDriveOriginalStream(fileId, accessToken);
+  return new Response("Thumbnail temporarily unavailable", {
+    status: 503,
+    headers: {
+      "Retry-After": "2",
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
 export async function fetchDriveOriginalStream(
